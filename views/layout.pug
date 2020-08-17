@@ -1,7 +1,80 @@
 doctype html
-html
+html(lang='en')
   head
-    title= title
-    link(rel='stylesheet', href='/stylesheets/style.css')
-  body
-    block content
+    block styles
+      link(rel='stylesheet' type='text/css' href='/bootstrap/css/bootstrap.min.css')
+      link(rel='stylesheet' type='text/css' href='/bootstrap4-toggle/css/bootstrap4-toggle.min.css')
+    block main
+    main
+      .container
+        block content
+
+    footer
+      block footer
+      .loading
+
+    script(src='/jquery/js/jquery-3.3.1.min.js')
+    script(src='/jquery-ui/jquery-ui.min.js')
+    script(src='/jquery-ui/jquery.ui.touch-punch.min.js')
+    //- script(src='/jquery-help/helpOverlay.js')
+    script(src='/bootstrap/js/bootstrap.min.js')
+    script(src='/bootstrap4-toggle/js/bootstrap4-toggle.min.js')
+    script(src='/twemoji/twemoji.min.js')
+    if(isLocal)
+      script(src='/keyboard/js/jquery.keyboard.js')
+      script.
+        $('.kb-num').keyboard({
+          language: '#{locale}',
+          layout: 'custom',
+          customLayout: { 'normal': ['7 8 9', '4 5 6', '1 2 3', '{empty} 0 {dec}', '{bksp} {accept}'] },
+          caretToEnd: true,
+          keyBinding : 'mousedown',
+          css: {
+            input: 'form-control',
+            container: 'jumbotron',
+            buttonDefault: 'btn btn-lg ',
+            buttonAction: 'btn-primary',
+            buttonDisabled: 'disabled',
+        }});
+      script.
+        $('.kb-text').keyboard({
+          language: '#{locale}',
+          layout: 'qwerty',
+          caretToEnd: true,
+          keyBinding: 'mousedown',
+          css: {
+            input: 'form-control',
+            container: 'jumbotron',
+            buttonDefault: 'btn btn-lg ',
+            buttonAction: 'btn-primary',
+            buttonDisabled: 'disabled',
+        }});
+    if username
+      script.
+        var username = !{JSON.stringify(username)};
+    script.
+      var limits = !{JSON.stringify(limits)};
+    script.
+      var range = !{JSON.stringify(range)};
+    script.
+      var locale = !{JSON.stringify(locale)};
+    script.
+      var metric = !{JSON.stringify(metric)};
+    script.
+      var subsystem = !{JSON.stringify(subsystem)};
+    script.
+      var params = !{JSON.stringify(params)};
+    script.
+      var timezone = !{JSON.stringify(Intl.DateTimeFormat().resolvedOptions().timeZone)};
+    script.
+      var timezone_delta = (!{JSON.stringify(new Date().getTimezoneOffset())} - new Date().getTimezoneOffset()) / 60;
+    script(src='/js/emoji.js')
+    script(src='/js/clock.js')
+    script(src='/js/outside.js')
+    script(src='/js/metric.js')
+    script(src='/js/loading.js')
+    script(src='/js/badge.js')
+    //- if username
+    script(src='/js/idle.js')
+    //- include help
+    block scripts

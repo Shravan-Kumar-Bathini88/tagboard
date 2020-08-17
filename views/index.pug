@@ -1,5 +1,28 @@
 extends layout
 
+block styles
+  link(rel='stylesheet' type='text/css' href='/css/index.css' )
+  - title = __('Dashboard')
+
 block content
-  h1= title
-  p Welcome to #{title}
+  button(id = 'register_new_user' onclick="registerUser()")
+    | Register a new user
+
+  table(id = 'register_table')
+    tr
+      th Name
+      th Reader_Id
+      th Status
+      th Time
+    each row in info
+      tr
+        td(id='name' class = 'className')=row.name
+        td(id='card_id' class = 'classCardId')=row.reader_id
+        if(row.tag_in == 1)
+          td(id='tagged_in' class='tagStatus')="Tagged In"
+        else
+          td(id='tagged_off' class='tagStatus')="Tagged Off"  
+        td(class='classDate')= row.date.getFullYear() + "/" + (row.date.getMonth() + 1)   + "/" + row.date.getDate() +  " " + row.time
+
+block scripts
+  script(src='/js/index.js')

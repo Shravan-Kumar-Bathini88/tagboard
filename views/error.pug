@@ -1,6 +1,10 @@
 extends layout
 
+block styles
+  //- link(rel='stylesheet' type='text/css' href='/css/error.css')
+  - title = __('Error')
+
 block content
-  h1= message
-  h2= error.status
-  pre #{error.stack}
+  .row
+    .col.mt-2
+      pre= message

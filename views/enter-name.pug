@@ -1,0 +1,26 @@
+extends layout
+
+block styles
+  link(rel='stylesheet' type='text/css' href='/css/enter-name.css' )
+  - title = __('Dashboard')
+
+block content
+  p(class='details')
+    | Please enter the name:
+  
+  form(id="details")
+    label(for="fname") First Name: 
+    input(type="text" id="fname")
+    br
+    label(for="lname") Last Name: 
+    input(type="text" id="lname")
+    br
+    input(type="submit" value="Submit")
+    
+block scripts
+  script.
+    var card_no = !{JSON.stringify(_card_details.card_no)}
+    var is_exist = !{JSON.stringify(_card_details.is_exist)}
+  script(src='/js/enter-name.js')
+
+  

@@ -1,0 +1,28 @@
+extends layout
+
+block styles
+  //-link(rel='stylesheet' type='text/css' href='/css/swipe-card.css' )
+  link(rel='stylesheet' type='text/css' href='/bootstrap/css/bootstrap.min.css')
+  link(rel='stylesheet' type='text/css' href='/bootstrap4-toggle/css/bootstrap4-toggle.min.css')
+  - title = __('Swipe-Card')
+
+block content
+  p(class='details')
+    | Please swipe the card you want to add
+  //-button.btn.btn-primary(type='button', data-toggle='modal', data-target='#readerExist')
+   // | Launch static backdrop modal
+  #readerExist.modal.fade(data-backdrop='static', data-keyboard='false', tabindex='-1', role='dialog', aria-labelledby='staticBackdropLabel', aria-hidden='true')
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5#staticBackdropLabel.modal-title This card is already assigned.
+          button.close(type='button', data-dismiss='modal', aria-label='Close')
+            span(aria-hidden='true')
+        .modal-body
+          | Do you want to overwrite?
+        .modal-footer
+          button.btn.btn-outline-info#accept Yes
+          button.btn.btn-outline-info#decline No
+        
+block scripts
+  script(src='/js/swipe-card.js')

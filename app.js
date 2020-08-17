@@ -7,8 +7,26 @@ var sassMiddleware = require('node-sass-middleware');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+var api         = require('./routes/api');
+var addUser     = require('./routes/add-user')
+
+var miner_details = require('./public/js/global').details;
+var _card_details      = require('./public/js/global').card_details;
+
+var i18n = require('i18n');
+var database = require('./database')
+var trigger = require('./trigger')
+
+
+i18n.configure({
+  directory : __dirname + '/locales',
+  defaultLocale : 'en-AU',
+  cookie : 'Language',
+});
 
 var app = express();
+
+app.use(i18n.init);
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -26,8 +44,20 @@ app.use(sassMiddleware({
 }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('*', (req, res, next) => {
+  res.locals.details = miner_details;
+  next();
+});
+
+app.use('*', (req, res, next) => {
+  res.locals.card_details = _card_details;
+  next();
+});
+
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+app.use('/api', api);
+app.use('/add-user', addUser);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
@@ -44,5 +74,7 @@ app.use(function(err, req, res, next) {
   res.status(err.status || 500);
   res.render('error');
 });
+
+app.listen(80, "192.168.1.1");
 
 module.exports = app;

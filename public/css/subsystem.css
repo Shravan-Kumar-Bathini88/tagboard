@@ -1,0 +1,16 @@
+.border.thick {
+    border-width: 3px !important;
+}
+
+.max-height {
+    min-height: calc(100% - 84px - 30px);
+    min-height: calc(100vh - 84px - 30px);
+}
+
+main {
+    margin-bottom: 30px;
+}
+
+.sidebar {
+    height: calc(100vh - 84px - 30px);
+}
