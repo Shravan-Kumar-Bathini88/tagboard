@@ -17,10 +17,7 @@ router.get('/', function(req, res, next) {
   database.getConnection()
     .then(conn => {
       conn.query('SELECT card_manager.name, register.reader_id, register.tag_in, register.date, register.time FROM register INNER JOIN card_manager ON register.reader_id = card_manager.reader_id ORDER BY time DESC')
-          .then(rows => {
-            res.render('index', {info:rows});
-            conn.end();
-          })
+          .then(rows => {res.render('index', {info:rows});})
           .catch(console.log)
     })
     .catch(console.log);
@@ -57,21 +54,17 @@ router.get('/avea.php', function(req, res){
     .then(conn =>{
       //conn.query('INSERT INTO register (cmd, reader_id, reader_ip, date, time, rec_no, tag_in) VALUES(?, ?, ?, ?, ?, ?, ?)',
                 //[req.query.cmd, req.query.code, req.query.id, req.query.date, req.query.time, req.query.recno, tag_in])
-      conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code], (err, res) => {conn.end()})
+      conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
         .then((rows) => {
           if(!rows.length){
             card_details.is_exist = false;
             card_details.card_no = req.query.code;
-            console.log("Card does not exist in register");
-            conn.end();
+          console.log("Card does not exist in register");
           }
           rows.forEach(element1 =>{
             console.log(element1);
             if(element1.tag_in == 0 || element1.tag_in == 1){
             conn.query('UPDATE register SET tag_in = !tag_in, date = ?, time = ? WHERE reader_id = ?', [req.query.date, req.query.time, req.query.code])
-              .then((rows) => {
-                conn.end();
-              })
             .catch(console.log)
             .then(conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
               .catch(console.log)
@@ -91,7 +84,6 @@ router.get('/avea.php', function(req, res){
 
                   card_details.is_exist = true;
                   card_details.card_no = req.query.code;
-                  conn.end();
               })}))
           }
         })
