@@ -49,32 +49,3 @@ html(lang='en')
             buttonAction: 'btn-primary',
             buttonDisabled: 'disabled',
         }});
-    if username
-      script.
-        var username = !{JSON.stringify(username)};
-    script.
-      var limits = !{JSON.stringify(limits)};
-    script.
-      var range = !{JSON.stringify(range)};
-    script.
-      var locale = !{JSON.stringify(locale)};
-    script.
-      var metric = !{JSON.stringify(metric)};
-    script.
-      var subsystem = !{JSON.stringify(subsystem)};
-    script.
-      var params = !{JSON.stringify(params)};
-    script.
-      var timezone = !{JSON.stringify(Intl.DateTimeFormat().resolvedOptions().timeZone)};
-    script.
-      var timezone_delta = (!{JSON.stringify(new Date().getTimezoneOffset())} - new Date().getTimezoneOffset()) / 60;
-    script(src='/js/emoji.js')
-    script(src='/js/clock.js')
-    script(src='/js/outside.js')
-    script(src='/js/metric.js')
-    script(src='/js/loading.js')
-    script(src='/js/badge.js')
-    //- if username
-    script(src='/js/idle.js')
-    //- include help
-    block scripts
