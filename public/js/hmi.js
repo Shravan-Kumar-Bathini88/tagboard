@@ -1,4 +1,4 @@
-setInterval(hmi_update, 1000);
+setInterval(hmi_update, 500);
 
 function hmi_update(){
     $.get('/api/hmi')
@@ -12,9 +12,9 @@ function hmi_update(){
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
 
-            x[0].innerText = name;
-            x[1].innerText = date;
-            x[2].innerText = time;
+            x[0].innerText = "Name: " + name;
+            x[1].innerText = "Date: " + date;
+            x[2].innerText = "Time: " + time;
 
             if(tag_in == 1){
                 y[0].innerText = 'TAGGED IN';
