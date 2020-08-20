@@ -1,17 +1,18 @@
-setInterval(details, 5000);
+setInterval(details, 500);
 
 function details(){
    $.get('/api')
       .then(result => {
          name = result.details.name;
          card_no = result.details.card_no;
-         status = result.details.status;
+         status = result.details.tag_in;
          date = result.details.date;
          time = result.details.time;
-         is_update = result.details.is_update;
+         //alert(card_no + " " + name + " " + status + " " + date + " " + time);
+         //is_update = result.details.is_update;
       })
       .then(() => {
-         if(is_update){
+         //if(is_update){
            var i;
            var w = document.getElementsByClassName('tagStatus');
            var x = document.getElementsByClassName('className');
@@ -21,7 +22,7 @@ function details(){
            
            for(i=0; i < x.length; i++){
               if(x[i].innerText == name){
-                 if(status == 'true'){
+                 if(status == 1){
                     w[i].innerText = 'Tagged In';
                  }
                  else{
@@ -40,7 +41,7 @@ function details(){
                $(this).css('background-color', '#FF0000');
             }
          })
-         }
+        // }
       })
 }
 

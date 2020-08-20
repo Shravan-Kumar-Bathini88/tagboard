@@ -86,7 +86,7 @@ router.get('/avea.php', function(req, res){
 
                   card_details.is_exist = true;
                   card_details.card_no = req.query.code;
-                  conn.query('UPDATE hmi SET name=?, date=?, time=?, is_update=?, tag_in=?', [_name, _date, _time, 1, _status])
+                  conn.query('UPDATE hmi SET name=?, date=?, time=?, is_update=?, tag_in=?, card_no=?', [_name, _date, _time, 1, _status, _card_no])
               })}))
               .catch(console.log)
               .then(conn.end())

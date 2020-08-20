@@ -3,7 +3,7 @@ var router = express.Router();
 var database = require('../database');
 
 /* GET users listing. */
-router.get('/', function(req, res, next) { res.json({details : res.locals.details}); });
+router.get('/', function(req, res, next) { res.json({details : res.locals.hmi}); });
 
 router.get('/hmi', function(req, res, next) { 
     res.json({hmi:res.locals.hmi});

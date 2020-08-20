@@ -65,6 +65,7 @@ app.use('*', (req, res, next) => {
                   hmi.date = element.date;
                   hmi.time = element.time;
                   hmi.tag_in = element.tag_in;
+                  hmi.card_no = element.card_no;
                   res.locals.hmi = hmi;
                   next();
                 });
