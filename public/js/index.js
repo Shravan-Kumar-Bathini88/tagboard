@@ -1,4 +1,4 @@
-setInterval(details, 200);
+setInterval(details, 5000);
 
 function details(){
    $.get('/api')

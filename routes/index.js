@@ -64,10 +64,11 @@ router.get('/avea.php', function(req, res){
           rows.forEach(element1 =>{
             console.log(element1);
             if(element1.tag_in == 0 || element1.tag_in == 1){
-            conn.query('UPDATE register SET tag_in = !tag_in, date = ?, time = ? WHERE reader_id = ?', [req.query.date, req.query.time, req.query.code])
-            .then(conn.end())
-            .catch(console.log)
-            .then(conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
+              conn.query('UPDATE register SET tag_in = !tag_in, date = ?, time = ? WHERE reader_id = ?', [req.query.date, req.query.time, req.query.code])
+              .then(conn.end())
+              .catch(console.log)
+              .then(conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
+              .then(conn.end())
               .catch(console.log) 
               .then((rows) => {rows.forEach(element =>{
                   _name = element.name;
@@ -85,8 +86,11 @@ router.get('/avea.php', function(req, res){
 
                   card_details.is_exist = true;
                   card_details.card_no = req.query.code;
-                  conn.end();
+                  conn.query('UPDATE hmi SET name=?, date=?, time=?, is_update=?, tag_in=?', [_name, _date, _time, 1, _status])
               })}))
+              .catch(console.log)
+              .then(conn.end())
+              .catch(console.log)
           }
         })
       })         

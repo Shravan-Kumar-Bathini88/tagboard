@@ -12,6 +12,7 @@ var addUser     = require('./routes/add-user')
 
 var miner_details = require('./public/js/global').details;
 var _card_details      = require('./public/js/global').card_details;
+var hmi   = require('./public/js/global').hmi;
 
 var i18n = require('i18n');
 var database = require('./database')
@@ -52,6 +53,26 @@ app.use('*', (req, res, next) => {
 app.use('*', (req, res, next) => {
   res.locals.card_details = _card_details;
   next();
+});
+
+app.use('*', (req, res, next) => {
+  database.getConnection()
+        .then(conn=>{
+            conn.query('SELECT * FROM hmi')
+            .then((rows) => {
+                rows.forEach(element => {
+                  hmi.name = element.name;
+                  hmi.date = element.date;
+                  hmi.time = element.time;
+                  hmi.tag_in = element.tag_in;
+                  res.locals.hmi = hmi;
+                  next();
+                });
+            })
+            .catch(console.log())
+            .then(conn.end())
+            .catch(console.log)
+        })   
 });
 
 app.use('/', indexRouter);
