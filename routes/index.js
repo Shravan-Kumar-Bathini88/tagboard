@@ -3,7 +3,7 @@ var database = require('../database');
 var router = express.Router();
 var details = require('../public/js/global').details;
 var card_details = require('../public/js/global').card_details;
-
+var server_ip = require('../public/js/global').server_ip;
 
 var _status;
 var _name;
@@ -105,6 +105,11 @@ router.get('/avea.php', function(req, res){
                 +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
     console.log(d_str);
     res.send('<AVEA>CK='+d_str+'</AVEA>');
+  }
+  else if(req.query.cmd == 'HB'){
+    if(req.query.ws == '192.168.1.1'){
+      res.send('<AVEA>WS='+server_ip+'</AVEA>');
+    }
   }
 });
 

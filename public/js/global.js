@@ -20,6 +20,9 @@ var hmi = {
    card_no:-1
 }
 
+var server_ip = '192.168.010.020';
+
+module.exports.server_ip = server_ip;
 module.exports.hmi = hmi;
 module.exports.details = details;
 module.exports.card_details = card_details;

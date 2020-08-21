@@ -13,6 +13,7 @@ var addUser     = require('./routes/add-user')
 var miner_details = require('./public/js/global').details;
 var _card_details      = require('./public/js/global').card_details;
 var hmi   = require('./public/js/global').hmi;
+var server_ip = require('./public/js/global').server_ip;
 
 var i18n = require('i18n');
 var database = require('./database')
@@ -97,6 +98,6 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
-app.listen(80, "192.168.1.1");
+app.listen(80, server_ip);
 
 module.exports = app;
