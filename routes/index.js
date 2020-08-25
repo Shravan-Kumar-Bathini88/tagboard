@@ -105,12 +105,15 @@ router.get('/avea.php', function(req, res){
                 +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
     console.log(d_str);
     res.send('<AVEA>CK='+d_str+'</AVEA>');
+    //res.send('<AVEA>HB=0000</AVEA>');
+    //res.send('<AVEA>WS=192.168.001.002</AVEA>');
+    //res.send('<AVEA>PT=00024</AVEA>');
   }
-  else if(req.query.cmd == 'HB'){
-    if(req.query.ws == '192.168.1.1'){
-      res.send('<AVEA>WS='+server_ip+'</AVEA>');
+  /*else if(req.query.cmd == 'HB'){
+    if(req.query.dhcp == 1){
+      res.send('<AVEA>HB=0000</AVEA>');
     }
-  }
+  }*/
 });
 
 function zeroFill( number, width )
