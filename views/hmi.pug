@@ -9,14 +9,14 @@ block content
   if tag_in
     body(style='background-color:#FF0000')
     p(class='alert')
-      | TAGGED IN
+      | TAGGED ON
     p(class='details') Name: #{name}
     p(class='details') Date: #{date}
     p(class='details') Time: #{time}
   else
     body(style='background-color:#008000')
     p(class='alert')
-      | TAGGED OUT
+      | TAGGED OFF
     p(class='details') Name: #{name}
     p(class='details') Date: #{date}
     p(class='details') Time: #{time}

@@ -98,6 +98,4 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
-app.listen(80, '192.168.1.2');
-
 module.exports = app;

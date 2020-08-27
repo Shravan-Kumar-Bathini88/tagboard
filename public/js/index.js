@@ -23,7 +23,7 @@ function details(){
            for(i=0; i < x.length; i++){
               if(x[i].innerText == name){
                  if(status == 1){
-                    w[i].innerText = 'Tagged In';
+                    w[i].innerText = 'Tagged On';
                  }
                  else{
                      w[i].innerText = 'Tagged Off';

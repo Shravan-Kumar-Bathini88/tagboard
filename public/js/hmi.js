@@ -17,11 +17,11 @@ function hmi_update(){
             x[2].innerText = "Time: " + time;
 
             if(tag_in == 1){
-                y[0].innerText = 'TAGGED IN';
+                y[0].innerText = 'TAGGED ON';
                 $("body").css('background-color','#FF0000');
             }
             else{
-                y[0].innerText = 'TAGGED OUT';
+                y[0].innerText = 'TAGGED OFF';
                 $("body").css('background-color','#008000');                
             }
             
