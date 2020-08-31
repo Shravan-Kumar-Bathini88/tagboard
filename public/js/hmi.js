@@ -1,29 +1,45 @@
 setInterval(hmi_update, 500);
 
 function hmi_update(){
-    $.get('/api/hmi')
-        .then(result => {
+    $.get('/hmi-update')
+        .then((result) => {
             name = result.hmi.name;
             date = result.hmi.date;
             time = result.hmi.time;
             tag_in  = result.hmi.tag_in;
+            is_update = result.hmi.is_update;
+            card_no = result.hmi.card_no;
         })
         .then(() =>{
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
-
-            x[0].innerText = "Name: " + name;
-            x[1].innerText = "Date: " + date;
-            x[2].innerText = "Time: " + time;
-
-            if(tag_in == 1){
-                y[0].innerText = 'TAGGED ON';
-                $("body").css('background-color','#FF0000');
+            if(is_update == 1){
+               /* setTimeout(function(){
+                    $.post('clear_update',{
+                        card_no: card_no,
+                    })
+                    .done(() => {console.log()})
+                    .fail(() => {console.log()});
+                }, 2000);*/
+                
+                x[0].innerText = "Name: " + name;
+                x[1].innerText = "Date: " + date;
+                x[2].innerText = "Time: " + time;
+                if(tag_in == 1){
+                    y[0].innerText = 'TAGGED ON';
+                    $("body").css('background-color','#FF0000');
+                }
+                else if(tag_in == 0){
+                    y[0].innerText = 'TAGGED OFF';
+                    $("body").css('background-color','#008000');                
+                }      
             }
             else{
-                y[0].innerText = 'TAGGED OFF';
-                $("body").css('background-color','#008000');                
+                x[0].innerText = " ";
+                x[1].innerText = " ";
+                x[2].innerText = " ";
+                y[0].innerText = 'PLEASE SWIPE THE CARD';
+                $("body").css('background-color','#0000FF');
             }
-            
         })
 }

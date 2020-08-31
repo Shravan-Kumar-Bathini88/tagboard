@@ -8,12 +8,12 @@ var sassMiddleware = require('node-sass-middleware');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
-var addUser     = require('./routes/add-user')
+var addUser     = require('./routes/add-user');
+var hmi_update  = require('./routes/hmi-update');
 
 var miner_details = require('./public/js/global').details;
 var _card_details      = require('./public/js/global').card_details;
-var hmi   = require('./public/js/global').hmi;
-var server_ip = require('./public/js/global').server_ip;
+
 
 var i18n = require('i18n');
 var database = require('./database')
@@ -57,23 +57,30 @@ app.use('*', (req, res, next) => {
 });
 
 app.use('*', (req, res, next) => {
+  var hmi = {
+    name:'',
+    date:-1,
+    time:-1,
+    tag_in:-1,
+    card_no:-1,
+    is_update:-1
+ }
+
   database.getConnection()
         .then(conn=>{
-            conn.query('SELECT * FROM hmi')
-            .then((rows) => {
-                rows.forEach(element => {
-                  hmi.name = element.name;
-                  hmi.date = element.date;
-                  hmi.time = element.time;
-                  hmi.tag_in = element.tag_in;
-                  hmi.card_no = element.card_no;
-                  res.locals.hmi = hmi;
-                  next();
-                });
-            })
-            .catch(console.log())
-            .then(conn.end())
+          conn.query('SELECT * FROM hmi')
+          .then((rows) => {
+                hmi.name = rows[0].name;
+                hmi.date = rows[0].date;
+                hmi.time = rows[0].time;
+                hmi.tag_in = rows[0].tag_in;
+                hmi.card_no = rows[0].card_no;
+                hmi.is_update = rows[0].is_update;
+                res.locals.hmi = hmi;
+                next();
+          })
             .catch(console.log)
+            .then(conn.end)
         })   
 });
 
@@ -81,6 +88,7 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/api', api);
 app.use('/add-user', addUser);
+app.use('/hmi-update', hmi_update);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

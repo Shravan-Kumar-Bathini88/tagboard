@@ -22,7 +22,7 @@ block content
           td(id='tagged_in' class='tagStatus')="Tagged On"
         else
           td(id='tagged_off' class='tagStatus')="Tagged Off"  
-        td(class='classDate')= row.date.getFullYear() + "/" + (row.date.getMonth() + 1)   + "/" + row.date.getDate() +  " " + row.time
+        td(class='classDate')= row.date + ' ' + row.time
 
 block scripts
   script(src='/js/index.js')

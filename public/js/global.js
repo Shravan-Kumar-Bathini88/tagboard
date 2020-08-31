@@ -17,7 +17,8 @@ var hmi = {
    date:-1,
    time:-1,
    tag_in:-1,
-   card_no:-1
+   card_no:-1,
+   is_update:-1
 }
 
 var server_ip = '192.168.1.1';

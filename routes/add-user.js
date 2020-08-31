@@ -37,7 +37,7 @@ router.post('/save-data', function(req, res){
                 conn.query('UPDATE card_manager SET name = ?, date = ? WHERE reader_id = ?', [name, ymd, card_no]),
                 conn.query('UPDATE register SET cmd = ?, reader_ip = ?, date = ?, time = ?, rec_no = ?, tag_in = ? WHERE reader_id = ?', ['REC', '192.168.1.234', ymd, hms, '0', 0, card_no])
             ])
-            .then(conn.end());
+            .then(conn.end);
         }
         else{
             console.log("Non Existing user");
@@ -45,7 +45,7 @@ router.post('/save-data', function(req, res){
                 conn.query('INSERT INTO card_manager (name, reader_id, date) VALUES(?,?,?)', [name, card_no, ymd]),
                 conn.query('INSERT INTO register (cmd, reader_id, reader_ip, date, time, rec_no, tag_in) VALUES(?,?,?,?,?,?,?)', ['REC', card_no, '192.168.1.234', ymd, hms, '0', 0])
             ])
-            .then(conn.end());
+            .then(conn.end);
         }
     })
     .then(() => {res.sendStatus(200);})

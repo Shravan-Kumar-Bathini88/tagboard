@@ -1,18 +1,19 @@
 setInterval(details, 500);
+setInterval(sortTable, 1000);
+
 
 function details(){
    $.get('/api')
       .then(result => {
          name = result.details.name;
-         card_no = result.details.card_no;
+         card_no = result.details.reader_id;
          status = result.details.tag_in;
          date = result.details.date;
          time = result.details.time;
-         //alert(card_no + " " + name + " " + status + " " + date + " " + time);
-         //is_update = result.details.is_update;
+         is_update = result.details.is_update;
       })
       .then(() => {
-         //if(is_update){
+         if(is_update){
            var i;
            var w = document.getElementsByClassName('tagStatus');
            var x = document.getElementsByClassName('className');
@@ -41,7 +42,7 @@ function details(){
                $(this).css('background-color', '#FF0000');
             }
          })
-        // }
+        }
       })
 }
 
@@ -50,3 +51,38 @@ $(document).ready(function() {
       window.location.href = '/add-user/swipe-card'
    }); 
 });
+
+function sortTable() {
+   var table, rows, switching, i, x, y, shouldSwitch;
+   table = document.getElementById("register_table");
+   switching = true;
+   /* Make a loop that will continue until
+   no switching has been done: */
+   while (switching) {
+     // Start by saying: no switching is done:
+     switching = false;
+     rows = table.rows;
+     /* Loop through all table rows (except the
+     first, which contains table headers): */
+     for (i = 1; i < (rows.length - 1); i++) {
+       // Start by saying there should be no switching:
+       shouldSwitch = false;
+       /* Get the two elements you want to compare,
+       one from current row and one from the next: */
+       x = rows[i].getElementsByTagName("TD")[2];
+       y = rows[i + 1].getElementsByTagName("TD")[2];
+       // Check if the two rows should switch place:
+       if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) {
+         // If so, mark as a switch and break the loop:
+         shouldSwitch = true;
+         break;
+       }
+     }
+     if (shouldSwitch) {
+       /* If a switch has been marked, make the switch
+       and mark that a switch has been done: */
+       rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+       switching = true;
+     }
+   }
+ }

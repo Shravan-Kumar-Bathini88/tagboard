@@ -18,7 +18,7 @@ router.get('/', function(req, res, next) {
     .then(conn => {
       conn.query('SELECT card_manager.name, register.reader_id, register.tag_in, register.date, register.time FROM register INNER JOIN card_manager ON register.reader_id = card_manager.reader_id ORDER BY time DESC')
           .then(rows => {res.render('index', {info:rows});})
-          .then(conn.end())
+          .then(conn.end)
           .catch(console.log)
     })
     .catch(console.log);
@@ -29,10 +29,10 @@ router.post('/submit', function(req,res){
   res.redirect('/');
 })
 
-router.get('/hmi', function(req, res, next) {
+/*router.get('/hmi', function(req, res, next) {
   res.render('hmi', {tag_in:_status, name:_name, date:_date, time:_time});
 });
-
+*/
 router.get('/login', function(req, res){
   const users = [
     {id:1, username:'admin'},
@@ -44,6 +44,9 @@ router.get('/login', function(req, res){
 
 router.get('/avea.php', function(req, res){
   is_exist = false;
+  var date_time = new Date();
+  var date = date_time.getDate() + '/' + zeroFill((date_time.getMonth() + 1), 2) + '/' + date_time.getFullYear();
+  var time = zeroFill(date_time.getHours(), 2) + ':' + zeroFill(date_time.getMinutes(), 2) + ':' + zeroFill(date_time.getSeconds() ,2);
 
   if(req.query.cmd == 'REC'){
     var rec_no = req.query.recno;
@@ -55,32 +58,31 @@ router.get('/avea.php', function(req, res){
     .then(conn =>{
       conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
         .then((rows) => {
-          if(!rows.length){
+          if(rows.length < 1){
             card_details.is_exist = false;
             card_details.card_no = req.query.code;
             console.log("Card does not exist in register");
           }
           else{
-            rows.forEach(element1 =>{
-              console.log(element1);
-              if(element1.tag_in == 0 || element1.tag_in == 1){
-                conn.query('UPDATE register SET tag_in = !tag_in, date = ?, time = ? WHERE reader_id = ?', [req.query.date, req.query.time, req.query.code])
-                .catch(console.log)
-                .then(conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
-                .then((rows) => {rows.forEach(element =>{
-                    conn.query('UPDATE hmi SET name=?, date=?, time=?, is_update=?, tag_in=?, card_no=?', [element.name, req.query.date, req.query.time, 1, !element1.tag_in, req.query.code])
-                })})
-                )
+            card_details.is_exist = true;
+            card_details.card_no = req.query.code;
+              console.log(rows[0]);
+              if(rows[0].tag_in == 0 || rows[0].tag_in == 1){
+                conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
+                .then((rows1) => {
+                  return Promise.all([
+                    conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
+                    conn.query('UPDATE hmi SET name=?, date=?, time=?, is_update=?, tag_in=?, card_no=?', [rows1[0].name, date, time, 1, !rows[0].tag_in, req.query.code])
+                  ])
+                })
                 .catch(console.log)
           }
-        })
       }
     })
     .then(conn.end)
     })
     .catch(console.log)
     .then(() => {res.send(avea_cmd)});         
-
   }
   else if(req.query.cmd == 'PU'){
     var d = new Date;
@@ -89,6 +91,7 @@ router.get('/avea.php', function(req, res){
     console.log(d_str);
     res.send('<AVEA>CK='+d_str+'</AVEA>');
     //res.send('<AVEA>HB=0000</AVEA>');
+    //res.send('<AVEA>EXT=5</AVEA>');
     //res.send('<AVEA>WS=172.020.192.065</AVEA>');
     //res.send('<AVEA>PT=00024</AVEA>');
   }
