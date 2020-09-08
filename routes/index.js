@@ -44,9 +44,9 @@ router.get('/login', function(req, res){
 
 router.get('/avea.php', function(req, res){
   is_exist = false;
-  var date_time = new Date();
-  var date = date_time.getDate() + '/' + zeroFill((date_time.getMonth() + 1), 2) + '/' + date_time.getFullYear();
-  var time = zeroFill(date_time.getHours(), 2) + ':' + zeroFill(date_time.getMinutes(), 2) + ':' + zeroFill(date_time.getSeconds() ,2);
+  
+  var date = new Date().toLocaleDateString("en-GB", {timeZone: "Australia/Perth"})
+  var time = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Perth"})
 
   if(req.query.cmd == 'REC'){
     var rec_no = req.query.recno;
