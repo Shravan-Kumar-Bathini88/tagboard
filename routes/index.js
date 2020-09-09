@@ -29,6 +29,7 @@ router.post('/submit', function(req,res){
   res.redirect('/');
 })
 
+
 /*router.get('/hmi', function(req, res, next) {
   res.render('hmi', {tag_in:_status, name:_name, date:_date, time:_time});
 });

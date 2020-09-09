@@ -42,6 +42,7 @@ function details(){
                $(this).css('background-color', '#FF0000');
             }
          })
+            
         }
       })
 }

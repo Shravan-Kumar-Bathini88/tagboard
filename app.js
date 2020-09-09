@@ -68,7 +68,7 @@ app.use('*', (req, res, next) => {
 
   database.getConnection()
         .then(conn=>{
-          conn.query('SELECT * FROM hmi')
+          conn.query('SELECT * FROM register WHERE is_update = 1')
           .then((rows) => {
                 hmi.name = rows[0].name;
                 hmi.date = rows[0].date;
