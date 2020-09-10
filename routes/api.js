@@ -8,4 +8,5 @@ router.get('/', function(req, res, next) { res.json({details : res.locals.hmi});
 router.get('/swipe-card', function(req, res, next){ res.json({card_details: res.locals.card_details});});
 
 
+
 module.exports = router;

@@ -6,7 +6,7 @@ function details(){
    $.get('/api')
       .then(result => {
          name = result.details.name;
-         card_no = result.details.reader_id;
+         card_no = result.details.card_no;
          status = result.details.tag_in;
          date = result.details.date;
          time = result.details.time;
@@ -20,7 +20,6 @@ function details(){
            var y = document.getElementsByClassName('classCardId');
            var z = document.getElementsByClassName('classDate');
            var rows = [];
-           
            for(i=0; i < x.length; i++){
               if(x[i].innerText == name){
                  if(status == 1){
@@ -42,7 +41,12 @@ function details(){
                $(this).css('background-color', '#FF0000');
             }
          })
-            
+         setTimeout(function(){
+            $.post('update-database', {
+               card_no: card_no
+            })
+            .done(() => {console.log})
+            .fail(() => {console.log});}, 2000);
         }
       })
 }

@@ -38,7 +38,7 @@ function hmi_update(){
                 x[0].innerText = " ";
                 x[1].innerText = " ";
                 x[2].innerText = " ";
-                y[0].innerText = 'PLEASE SWIPE THE CARD';
+                y[0].innerText = 'READY';
                 $("body").css('background-color','#0000FF');
             }
         })

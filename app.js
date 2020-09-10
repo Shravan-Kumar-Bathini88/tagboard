@@ -4,6 +4,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var sassMiddleware = require('node-sass-middleware');
+var bodyParser = require('body-parser');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
@@ -45,16 +46,8 @@ app.use(sassMiddleware({
   sourceMap: true
 }));
 app.use(express.static(path.join(__dirname, 'public')));
-
-app.use('*', (req, res, next) => {
-  res.locals.details = miner_details;
-  next();
-});
-
-app.use('*', (req, res, next) => {
-  res.locals.card_details = _card_details;
-  next();
-});
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json());
 
 app.use('*', (req, res, next) => {
   var hmi = {
@@ -75,7 +68,7 @@ app.use('*', (req, res, next) => {
                   hmi.date = rows[0].date;
                   hmi.time = rows[0].time;
                   hmi.tag_in = rows[0].tag_in;
-                  hmi.card_no = rows[0].card_no;
+                  hmi.card_no = rows[0].reader_id;
                   hmi.is_update = rows[0].is_update;
                   res.locals.hmi = hmi;
                   next();

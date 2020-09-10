@@ -29,6 +29,16 @@ router.post('/submit', function(req,res){
   res.redirect('/');
 })
 
+router.post('/update-database', function(req, res){
+  database.getConnection()
+    .then(conn => {
+      conn.query('UPDATE register SET is_update = 0 WHERE reader_id=?', [req.body.card_no])
+      .catch(console.log)
+      .then(conn.end)
+    })
+    .then(() => {res.sendStatus(200);})
+    .catch(console.log);
+});
 
 /*router.get('/hmi', function(req, res, next) {
   res.render('hmi', {tag_in:_status, name:_name, date:_date, time:_time});
