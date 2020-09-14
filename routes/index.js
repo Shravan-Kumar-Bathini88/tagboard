@@ -101,7 +101,7 @@ router.get('/avea.php', function(req, res){
                 +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
     console.log(d_str);
     res.send('<AVEA>CK='+d_str+'</AVEA>');
-    //res.send('<AVEA>HB=0000</AVEA>');
+    //res.send('<AVEA>WS=172.020.192.065IP=192.168.001.220GW=172.020.192.001</AVEA>');
     //res.send('<AVEA>EXT=5</AVEA>');
     //res.send('<AVEA>WS=172.020.192.065</AVEA>');
     //res.send('<AVEA>PT=00024</AVEA>');

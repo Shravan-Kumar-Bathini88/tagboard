@@ -1,14 +1,24 @@
 extends layout
 
 block styles
-  //-link(rel='stylesheet' type='text/css' href='/css/swipe-card.css' )
   link(rel='stylesheet' type='text/css' href='/bootstrap/css/bootstrap.min.css')
   link(rel='stylesheet' type='text/css' href='/bootstrap4-toggle/css/bootstrap4-toggle.min.css')
+  link(rel='stylesheet' type='text/css' href='/css/swipe-card.css' )
   - title = __('Swipe-Card')
 
 block content
-  p(class='details')
-    | Please swipe the card you want to add
+  .jumbotron
+    h1.display-4 Swipe The Tag
+      p.lead
+        | Please swipe the tag you want to assign on the card reader.
+    hr.my-4
+    p
+      | Or enter the 10 digit reader id below
+    p.lead
+      a.form-group
+        label(for='inputReaderId') Card Number
+        input#inputReaderId.form-control(type='password', placeholder='Ten Digit Code')
+
   //-button.btn.btn-primary(type='button', data-toggle='modal', data-target='#readerExist')
    // | Launch static backdrop modal
   #readerExist.modal.fade(data-backdrop='static', data-keyboard='false', tabindex='-1', role='dialog', aria-labelledby='staticBackdropLabel', aria-hidden='true')
