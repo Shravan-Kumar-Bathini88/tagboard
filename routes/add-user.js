@@ -1,20 +1,26 @@
 var express = require('express');
 var router = express.Router();
 
-var card_details = require('../public/js/global').card_details;
 var database = require('../database');
 
+var card_details = {
+    is_exist:false,
+    card_no:-1
+ }
 /* GET users listing. */
 router.get('/', function(req, res, next) { res.json({details : res.locals.details}); });
 
 router.get('/swipe-card', function(req, res, next){ 
-    card_details.is_exist = false; 
-    card_details.card_no = -1;
     res.render('swipe-card');
 })
 
 router.get('/enter-name', function(req, res, next){
+    console.log(card_details.card_no);
     res.render('enter-name', {_card_details:card_details});
+})
+
+router.get('/manual-tag-off', function(req, res, next){
+    res.render('manual-tag-off');
 })
 
 router.post('/save-data', function(req, res){
@@ -52,9 +58,40 @@ router.post('/save-data', function(req, res){
     .catch(console.log)
 });
 
-router.post('/swipe-save-data', function(req, res){
+router.post('/card-number', function(req, res){
     var card_no = req.body.card_no;
-    console.log(card_no);
+    card_details.card_no = req.body.card_no;
+    console.log(card_details.card_no)
+    database.getConnection()
+        .then(conn=>{
+          conn.query('SELECT * FROM register WHERE reader_id=?',[req.body.card_no])
+          .then((rows) => {
+                if(rows.length > 0){
+                    card_details.is_exist = 'true';
+              }
+                else{
+                    card_details.is_exist = 'false';
+                }
+          })
+            .catch(console.log)
+            .then(conn.end)
+        })  
+    console.log(card_details.is_exist);
+    res.sendStatus(200);
 })
 
+router.post('/tag-off', function(req, res){
+    var date = new Date().toLocaleDateString("en-GB", {timeZone: "Australia/Perth"})
+    var time = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Perth"})
+    card_details.card_no = req.body.card_no;
+    console.log(card_details.card_no)
+    database.getConnection()
+        .then(conn=>{
+            conn.query('UPDATE register SET tag_in = 0, date=?, time=? WHERE reader_id=?', [date, time, card_details.card_no])
+            .catch(console.log)
+            .then(conn.end)
+        })  
+    console.log(card_details.is_exist);
+    res.sendStatus(200);
+})
 module.exports = router;

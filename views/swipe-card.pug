@@ -1,8 +1,6 @@
 extends layout
 
 block styles
-  link(rel='stylesheet' type='text/css' href='/bootstrap/css/bootstrap.min.css')
-  link(rel='stylesheet' type='text/css' href='/bootstrap4-toggle/css/bootstrap4-toggle.min.css')
   link(rel='stylesheet' type='text/css' href='/css/swipe-card.css' )
   - title = __('Swipe-Card')
 
@@ -13,14 +11,16 @@ block content
         | Please swipe the tag you want to assign on the card reader.
     hr.my-4
     p
-      | Or enter the 10 digit reader id below
+      | Or enter the 10 digit card number below
     p.lead
-      a.form-group
-        label(for='inputReaderId') Card Number
-        input#inputReaderId.form-control(type='password', placeholder='Ten Digit Code')
+    form
+      .form-group
+        label(for='cardNumber') Card Number:
+        input#cardNumber.form-control(type='text', placeholder='10-Digit-Code', onkeypress='return isNumberKey(event)')
+      button#confirm.btn.btn-primary.mb-2(type='submit') Submit
 
-  //-button.btn.btn-primary(type='button', data-toggle='modal', data-target='#readerExist')
-   // | Launch static backdrop modal
+  img.rounded.float-left(src="/images/RFID_card.png" class='rfid_card')
+
   #readerExist.modal.fade(data-backdrop='static', data-keyboard='false', tabindex='-1', role='dialog', aria-labelledby='staticBackdropLabel', aria-hidden='true')
     .modal-dialog
       .modal-content

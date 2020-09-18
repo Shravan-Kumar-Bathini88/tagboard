@@ -40,10 +40,6 @@ router.post('/update-database', function(req, res){
     .catch(console.log);
 });
 
-/*router.get('/hmi', function(req, res, next) {
-  res.render('hmi', {tag_in:_status, name:_name, date:_date, time:_time});
-});
-*/
 router.get('/login', function(req, res){
   const users = [
     {id:1, username:'admin'},
@@ -52,6 +48,30 @@ router.get('/login', function(req, res){
   res.locals.isLocal = false;
   res.render('login',  {users: users});
 });
+
+router.get('/avea.html', function(req, res){
+  if(req.query.cmd == 'REC'){
+    var rec_no = req.query.recno;
+    var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
+
+    database.getConnection()
+    .then(conn =>{
+      conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
+        .then((rows) => {
+          if(rows.length < 1){
+            card_details.is_exist = false;
+            card_details.card_no = req.query.code;
+          }
+          else{
+            card_details.is_exist = true;
+            card_details.card_no = req.query.code;
+      }
+    })
+    .then(conn.end)})
+    .catch(console.log)
+    .then(() => {res.send(avea_cmd)}); 
+  }
+})
 
 router.get('/avea.php', function(req, res){
   is_exist = false;
@@ -70,21 +90,14 @@ router.get('/avea.php', function(req, res){
       conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
         .then((rows) => {
           if(rows.length < 1){
-            card_details.is_exist = false;
-            card_details.card_no = req.query.code;
             console.log("Card does not exist in register");
           }
           else{
-            card_details.is_exist = true;
-            card_details.card_no = req.query.code;
               console.log(rows[0]);
               if(rows[0].tag_in == 0 || rows[0].tag_in == 1){
                 conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
                 .then((rows1) => {
-                  return Promise.all([
-                    conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
-                    conn.query('UPDATE hmi SET name=?, date=?, time=?, is_update=?, tag_in=?, card_no=?', [rows1[0].name, date, time, 1, !rows[0].tag_in, req.query.code])
-                  ])
+                      conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code])
                 })
                 .catch(console.log)
           }

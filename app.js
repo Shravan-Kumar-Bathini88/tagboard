@@ -12,8 +12,7 @@ var api         = require('./routes/api');
 var addUser     = require('./routes/add-user');
 var hmi_update  = require('./routes/hmi-update');
 
-var miner_details = require('./public/js/global').details;
-var _card_details      = require('./public/js/global').card_details;
+var card_details  = require('./public/js/global').card_details;
 
 
 var i18n = require('i18n');
@@ -82,6 +81,11 @@ app.use('*', (req, res, next) => {
             .catch(console.log)
             .then(conn.end)
         })   
+});
+
+app.use('*', (req, res, next) =>{
+  res.locals.card_details = card_details;
+  next();
 });
 
 app.use('/', indexRouter);

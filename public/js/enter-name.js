@@ -1,21 +1,15 @@
-//setInterval(getData, 200);
+function isNumericKey(evt)
+{
+    var charCode = (evt.which) ? evt.which : evt.keyCode;
+    if (charCode != 46 && charCode > 31 && (charCode < 48 || charCode > 57))
+        return true;
+    return false;
+}
 
-
-/*$('#details').on('submit', function(){
+$( "#confirm" ).on('click', function( event ) {
     $.post('save-data', {
-        fname:$("#fname").val(),
-        lname:$("#lname").val(),
-        card_no:card_no,
-        is_exist:is_exist
-    })
-    .done(() => {window.location.href = '/';})
-    .fail(() => {window.location.href = '/';});
-});*/
-
-$( "#details" ).submit(function( event ) {
-    $.post('save-data', {
-        fname:$("#fname").val(),
-        lname:$("#lname").val(),
+        fname:$("#firstName").val(),
+        lname:$("#lastName").val(),
         card_no:card_no,
         is_exist:is_exist
     })
@@ -23,3 +17,4 @@ $( "#details" ).submit(function( event ) {
     .fail(() => {window.location.href = '/';});
     event.preventDefault();
 });
+

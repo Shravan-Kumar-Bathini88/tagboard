@@ -10,7 +10,8 @@
 #register_table {
     font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
     border-collapse: collapse;
-    width: 70%;
+    margin-top: 5%;
+    width: 100%;
   }
   
   #register_table td, #register_table th {
@@ -46,7 +47,7 @@
     text-decoration: none;
     display: inline-block;
     font-size: 16px;
-    width: 12%;
+    width: 20%;
     background-color: #4CAF50;
     margin-left: 80%;
     margin-top: 1%;
@@ -61,7 +62,7 @@
     text-decoration: none;
     display: inline-block;
     font-size: 16px;
-    width: 12%;
+    width: 20%;
     background-color: #4CAF50;
     margin-left: 80%;
     margin-top: 1%;

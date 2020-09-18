@@ -1,6 +1,6 @@
 var details = {
    name:'',
-   card_no:-1,
+   card_no: -1,
    status: -1,
    date:-1,
    time:-1,
@@ -21,9 +21,7 @@ var hmi = {
    is_update:-1
 }
 
-var server_ip = '192.168.1.1';
 
-module.exports.server_ip = server_ip;
 module.exports.hmi = hmi;
 module.exports.details = details;
 module.exports.card_details = card_details;
