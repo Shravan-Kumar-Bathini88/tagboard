@@ -1,4 +1,5 @@
 setInterval(hmi_update, 500);
+var timeout_ret;
 
 function hmi_update(){
     $.get('/hmi-update')
@@ -13,15 +14,7 @@ function hmi_update(){
         .then(() =>{
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
-            if(is_update == 1){
-               /* setTimeout(function(){
-                    $.post('clear_update',{
-                        card_no: card_no,
-                    })
-                    .done(() => {console.log()})
-                    .fail(() => {console.log()});
-                }, 2000);*/
-                
+            if(is_update){
                 x[0].innerText = "Name: " + name;
                 x[1].innerText = "Date: " + date;
                 x[2].innerText = "Time: " + time;
@@ -32,9 +25,18 @@ function hmi_update(){
                 else if(tag_in == 0){
                     y[0].innerText = 'TAGGED OFF';
                     $("body").css('background-color','#008000');                
-                }      
+                }
+                
+                timeout_ret =setTimeout(function(){
+                    $.post('clear_update',{
+                        card_no: card_no,
+                    })
+                    .done(() => {console.log()})
+                    .fail(() => {console.log()});
+                }, 2500);
             }
-            else{
+            else if(is_update == 0){
+                clearTimeout(timeout_ret);
                 x[0].innerText = " ";
                 x[1].innerText = " ";
                 x[2].innerText = " ";

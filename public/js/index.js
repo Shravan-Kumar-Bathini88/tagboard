@@ -40,12 +40,13 @@ function details(){
                $(this).css('background-color', '#FF0000');
             }
          })
-         setTimeout(function(){
+         
+         /*setTimeout(function(){
             $.post('update-database', {
                card_no: card_no
             })
             .done(() => {console.log})
-            .fail(() => {console.log});}, 2000);
+            .fail(() => {console.log});}, 2000);*/
         }
       })
 }

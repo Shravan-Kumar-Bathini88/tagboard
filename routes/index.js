@@ -1,5 +1,6 @@
 var express = require('express');
 var database = require('../database');
+const moment = require('moment');
 var router = express.Router();
 var details = require('../public/js/global').details;
 var card_details = require('../public/js/global').card_details;
@@ -10,7 +11,7 @@ var _name;
 var _date;
 var _time;
 var _card_no = -1;
-is_update = false;
+//is_update = false;
 
 /* GET home page. */
 router.get('/', function(req, res, next) {
@@ -76,8 +77,10 @@ router.get('/avea.html', function(req, res){
 router.get('/avea.php', function(req, res){
   is_exist = false;
   
-  var date = new Date().toLocaleDateString("en-GB", {timeZone: "Australia/Perth"})
-  var time = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Perth"})
+
+  let now = new Date();
+  let date = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
+  var time = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
 
   if(req.query.cmd == 'REC'){
     var rec_no = req.query.recno;
@@ -97,7 +100,10 @@ router.get('/avea.php', function(req, res){
               if(rows[0].tag_in == 0 || rows[0].tag_in == 1){
                 conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
                 .then((rows1) => {
-                      conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code])
+                  return Promise.all([
+                    conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
+                    conn.query('INSERT tag_history SET name = ?, tag_status = ?, time = ?', [rows1[0].name, rows[0].tag_in, time + " " + date])
+                  ])
                 })
                 .catch(console.log)
           }
