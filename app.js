@@ -11,6 +11,7 @@ var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
 var addUser     = require('./routes/add-user');
 var hmi_update  = require('./routes/hmi-update');
+var tag_history = require('./routes/tag-history');
 
 var card_details  = require('./public/js/global').card_details;
 
@@ -93,6 +94,7 @@ app.use('/users', usersRouter);
 app.use('/api', api);
 app.use('/add-user', addUser);
 app.use('/hmi-update', hmi_update);
+app.use('/tag-history', tag_history);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

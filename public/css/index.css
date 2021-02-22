@@ -7,6 +7,10 @@
   background-color: #DC143C; /* Green */
 }
 
+#tag_history:hover{
+  background-color: #DC143C; /* Green */
+}
+
 #register_table {
     font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
     border-collapse: collapse;
@@ -55,6 +59,21 @@
   }
 
   #manual_tag_off{
+    border: none;
+    color: black;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    width: 20%;
+    background-color: #4CAF50;
+    margin-left: 80%;
+    margin-top: 1%;
+    font-weight: bold
+  }
+
+  #tag_history{
     border: none;
     color: black;
     padding: 15px 32px;

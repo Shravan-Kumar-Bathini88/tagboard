@@ -63,7 +63,11 @@ $(document).ready(function() {
    }); 
 });
 
-
+$(document).ready(function() {
+   $("#tag_history").click(function(){
+      window.location.href = '/tag-history/view'
+   }); 
+});
 
 $("#nameHeader").on('click', () => { 
    sortTableByHeader(0);
