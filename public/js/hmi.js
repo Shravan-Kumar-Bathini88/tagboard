@@ -20,11 +20,13 @@ function hmi_update(){
                 x[2].innerText = "Time: " + time;
                 if(tag_in == 1){
                     y[0].innerText = 'TAGGED ON';
-                    $("body").css('background-color','#FF0000');
+                    $("body").removeClass('bg-dark');
+                    $("body").addClass('bg-success');   
                 }
                 else if(tag_in == 0){
                     y[0].innerText = 'TAGGED OFF';
-                    $("body").css('background-color','#008000');                
+                    $("body").removeClass('bg-dark');
+                    $("body").addClass('bg-danger');                
                 }
                 
                 timeout_ret =setTimeout(function(){
@@ -39,9 +41,11 @@ function hmi_update(){
                 clearTimeout(timeout_ret);
                 x[0].innerText = " ";
                 x[1].innerText = " ";
-                x[2].innerText = " ";
-                y[0].innerText = 'READY';
-                $("body").css('background-color','#0000FF');
+                x[2].innerText = "READY";
+                y[0].innerText = 'Please tap card to tag in/out';
+                $("body").removeClass('bg-success');
+                $("body").removeClass('bg-danger');
+                $("body").addClass('bg-dark');   
             }
         })
 }

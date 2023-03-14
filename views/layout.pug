@@ -3,7 +3,15 @@ html(lang='en')
   head
     link(rel='stylesheet' type='text/css' href='/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet' type='text/css' href='/bootstrap4-toggle/css/bootstrap4-toggle.min.css')
+    link(rel='stylesheet' type='text/css' href='/css/layout.css')
     block styles
+
+    header
+      .container
+        nav.navbar.fixed-top.bg-success
+          a.navbar-brand(href='../')
+            img.mr-1.d-inline-block.align-top(src='/images/logo-s.png')
+
     block main
     main
       .container
