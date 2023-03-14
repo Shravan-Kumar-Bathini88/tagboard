@@ -20,11 +20,13 @@ function hmi_update(){
                 x[2].innerText = "Time: " + time;
                 if(tag_in == 1){
                     y[0].innerText = 'TAGGED ON';
+                    $("body").removeClass('bg-danger');
                     $("body").removeClass('bg-dark');
                     $("body").addClass('bg-success');   
                 }
                 else if(tag_in == 0){
                     y[0].innerText = 'TAGGED OFF';
+                    $("body").removeClass('bg-success');
                     $("body").removeClass('bg-dark');
                     $("body").addClass('bg-danger');                
                 }
@@ -41,7 +43,7 @@ function hmi_update(){
                 clearTimeout(timeout_ret);
                 x[0].innerText = " ";
                 x[1].innerText = " ";
-                x[2].innerText = "READY";
+                x[2].innerText = "\nREADY";
                 y[0].innerText = 'Please tap card to tag in/out';
                 $("body").removeClass('bg-success');
                 $("body").removeClass('bg-danger');
