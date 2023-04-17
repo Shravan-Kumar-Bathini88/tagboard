@@ -5,15 +5,18 @@ block styles
   - title = __('Dashboard')
 
 block content
-  button(id = 'register_new_user' onclick="registerUser()")
+  button(id = 'register_new_user')
     | Register a new user
-
+  button(id = 'manual_tag_off')
+    | Manual tag off  
+  button(id = 'tag_history')
+    | Tag History
   table(id = 'register_table')
     tr
-      th Name
-      th Reader_Id
-      th Status
-      th Time
+      th(id='nameHeader') Name
+      th(id='readerIdHeader') Reader_Id
+      th(id='statusHeader') Status
+      th(id='timeHeader') Time
     each row in info
       tr
         td(id='name' class = 'className')=row.name
@@ -22,7 +25,7 @@ block content
           td(id='tagged_in' class='tagStatus')="Tagged On"
         else
           td(id='tagged_off' class='tagStatus')="Tagged Off"  
-        td(class='classDate')= row.date.getFullYear() + "/" + (row.date.getMonth() + 1)   + "/" + row.date.getDate() +  " " + row.time
+        td(class='classDate')= row.date + ' ' + row.time
 
 block scripts
   script(src='/js/index.js')
