@@ -80,7 +80,7 @@ router.post('/card-number', function(req, res){
     res.sendStatus(200);
 })
 
-router.post('change-zone', function(req, res){
+router.post('/change-zone', function(req, res){
     var date = new Date().toLocaleDateString("en-GB", {timeZone: "Australia/Perth"})
     var time = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Perth"})
     card_details.card_no = req.body.card_no;
