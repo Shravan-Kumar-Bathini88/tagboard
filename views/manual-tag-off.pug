@@ -15,22 +15,12 @@ block content
       .form-group
         label(for='cardNumber') Card Number:
         input#cardNumber.form-control(type='text', placeholder='10-Digit-Code', onkeypress='return isNumberKey(event)')
-      button#confirm.btn.btn-primary.mb-2(type='submit') Submit
+      button#outside.btn.btn-primary.mb-2(type='submit') Tag Off
+      button#green.btn.btn-primary.mb-2(type='submit') Green Zone
+      button#yellow.btn.btn-primary.mb-2(type='submit') Yellow Zone
+      button#red.btn.btn-primary.mb-2(type='submit') Red Zone
 
   img.rounded.float-left(src="/images/RFID_card.png" class='rfid_card')
-
-  #readerExist.modal.fade(data-backdrop='static', data-keyboard='false', tabindex='-1', role='dialog', aria-labelledby='staticBackdropLabel', aria-hidden='true')
-    .modal-dialog
-      .modal-content
-        .modal-header
-          h5#staticBackdropLabel.modal-title This card is already assigned.
-          button.close(type='button', data-dismiss='modal', aria-label='Close')
-            span(aria-hidden='true')
-        .modal-body
-          | Do you want to overwrite?
-        .modal-footer
-          button.btn.btn-outline-info#accept Yes
-          button.btn.btn-outline-info#decline No
         
 block scripts
   script(src='/js/manual-tag-off.js')

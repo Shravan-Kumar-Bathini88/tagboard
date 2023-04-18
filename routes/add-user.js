@@ -80,14 +80,14 @@ router.post('/card-number', function(req, res){
     res.sendStatus(200);
 })
 
-router.post('/tag-off', function(req, res){
+router.post('change-zone', function(req, res){
     var date = new Date().toLocaleDateString("en-GB", {timeZone: "Australia/Perth"})
     var time = new Date().toLocaleTimeString("en-GB", {timeZone: "Australia/Perth"})
     card_details.card_no = req.body.card_no;
     console.log(card_details.card_no)
     database.getConnection()
         .then(conn=>{
-            conn.query('UPDATE register SET zone = ?, date=?, time=? WHERE reader_id=?', ['Outside', date, time, card_details.card_no])
+            conn.query('UPDATE register SET zone = ?, date=?, time=? WHERE reader_id=?', [req.body.zone, date, time, card_details.card_no])
             .catch(console.log)
             .then(conn.end)
         })  
