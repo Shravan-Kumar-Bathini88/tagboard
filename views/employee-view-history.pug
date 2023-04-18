@@ -16,7 +16,7 @@ block content
       each row in info
         tr
           td(id='date' class = 'className')=row.time
-          if(row.tag_status == 1)
+          if(row.tag_zone == 1)
             td(id='tagged_off' class='tagStatus')="Tagged Off"
           else
             td(id='tagged_in' class='tagStatus')="Tagged On" 

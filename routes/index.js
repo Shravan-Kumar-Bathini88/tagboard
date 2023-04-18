@@ -96,19 +96,28 @@ router.get('/avea.php', function(req, res){
             console.log("Card does not exist in register");
           }
           else{
-              console.log(rows[0]);
-              if(rows[0].zone == 0 || rows[0].zone == 1){
-                conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
-                .then((rows1) => {
-                  return Promise.all([
-                    // must update to switch zone depending on which board your at
-                    //conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
-                    //conn.query('INSERT tag_history SET name = ?, tag_status = ?, time = ?', [rows1[0].name, rows[0].tag_in, time + " " + date])
-                  ])
-                })
-                .catch(console.log)
+            console.log(rows[0]);
+
+            // define the two zones for this tagboard
+            // else term is the default zone
+            var newZone;
+            if(rows[0].zone == 'Outside') {
+              newZone = 'Green';
+            }
+            else {
+              newZone = 'Outside';
+            }
+
+            conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
+            .then((rows1) => {
+              return Promise.all([
+                conn.query('UPDATE register SET name = ?, zone = ?, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, newZone, date, time, req.query.code]),
+                conn.query('INSERT tag_history SET name = ?, tag_zone = ?, time = ?', [rows1[0].name, rows[0].zone, time + " " + date])
+              ])
+            })
+            .catch(console.log)
+          
           }
-      }
     })
     .then(conn.end)
     })
