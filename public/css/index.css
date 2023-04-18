@@ -3,7 +3,7 @@
     background-color: #DC143C; /* Green */
 }
 
-#manual_tag_off:hover{
+#manual_zone:hover{
   background-color: #DC143C; /* Green */
 }
 
@@ -58,7 +58,7 @@
     font-weight: bold
   }
 
-  #manual_tag_off{
+  #manual_zone{
     border: none;
     color: black;
     padding: 15px 32px;

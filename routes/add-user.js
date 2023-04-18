@@ -19,8 +19,8 @@ router.get('/enter-name', function(req, res, next){
     res.render('enter-name', {_card_details:card_details});
 })
 
-router.get('/manual-tag-off', function(req, res, next){
-    res.render('manual-tag-off');
+router.get('/manual-zone', function(req, res, next){
+    res.render('manual-zone');
 })
 
 router.post('/save-data', function(req, res){

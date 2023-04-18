@@ -76,8 +76,8 @@ $(document).ready(function() {
 });
 
 $(document).ready(function() {
-   $("#manual_tag_off").click(function(){
-      window.location.href = '/add-user/manual-tag-off'
+   $("#manual_zone").click(function(){
+      window.location.href = '/add-user/manual-zone'
    }); 
 });
 
