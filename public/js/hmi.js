@@ -7,7 +7,7 @@ function hmi_update(){
             name = result.hmi.name;
             date = result.hmi.date;
             time = result.hmi.time;
-            tag_in  = result.hmi.tag_in;
+            zone  = result.hmi.zone;
             is_update = result.hmi.is_update;
             card_no = result.hmi.card_no;
         })
@@ -18,13 +18,14 @@ function hmi_update(){
                 x[0].innerText = "Name: " + name;
                 x[1].innerText = "Date: " + date;
                 x[2].innerText = "Time: " + time;
-                if(tag_in == 1){
+                
+                if(zone == ''){
                     y[0].innerText = 'TAGGED ON';
                     $("body").removeClass('bg-danger');
                     $("body").removeClass('bg-dark');
                     $("body").addClass('bg-success');   
                 }
-                else if(tag_in == 0){
+                else if(zone == ''){
                     y[0].innerText = 'TAGGED OFF';
                     $("body").removeClass('bg-success');
                     $("body").removeClass('bg-dark');

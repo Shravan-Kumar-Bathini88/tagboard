@@ -21,10 +21,11 @@ block content
       tr
         td(id='name' class = 'className')=row.name
         td(id='card_id' class = 'classCardId')=row.reader_id
-        if(row.tag_in == 1)
-          td(id='tagged_in' class='tagStatus')="Tagged On"
-        else
-          td(id='tagged_off' class='tagStatus')="Tagged Off"  
+        //- fill in more zone cases here
+        //- if(row.tag_in == 1)
+        //-   td(id='tagged_in' class='tagStatus')="Tagged On"
+        //- else
+        //-   td(id='tagged_off' class='tagStatus')="Tagged Off"  
         td(class='classDate')= row.date + ' ' + row.time
 
 block scripts

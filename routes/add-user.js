@@ -41,7 +41,7 @@ router.post('/save-data', function(req, res){
             console.log("Already Existing user");
             return Promise.all([
                 conn.query('UPDATE card_manager SET name = ?, date = ? WHERE reader_id = ?', [name, ymd, card_no]),
-                conn.query('UPDATE register SET cmd = ?, reader_ip = ?, date = ?, time = ?, rec_no = ?, tag_in = ? WHERE reader_id = ?', ['REC', '192.168.1.234', ymd, hms, '0', 0, card_no])
+                conn.query('UPDATE register SET cmd = ?, reader_ip = ?, date = ?, time = ?, rec_no = ?, zone = ? WHERE reader_id = ?', ['REC', '192.168.1.234', ymd, hms, '0', 'Outside', card_no])
             ])
             .then(conn.end);
         }
@@ -49,7 +49,7 @@ router.post('/save-data', function(req, res){
             console.log("Non Existing user");
             return Promise.all([
                 conn.query('INSERT INTO card_manager (name, reader_id, date) VALUES(?,?,?)', [name, card_no, ymd]),
-                conn.query('INSERT INTO register (cmd, reader_id, reader_ip, date, time, rec_no, tag_in) VALUES(?,?,?,?,?,?,?)', ['REC', card_no, '192.168.1.234', ymd, hms, '0', 0])
+                conn.query('INSERT INTO register (cmd, reader_id, reader_ip, date, time, rec_no, zone) VALUES(?,?,?,?,?,?,?)', ['REC', card_no, '192.168.1.234', ymd, hms, '0', 'Outside'])
             ])
             .then(conn.end);
         }
@@ -87,7 +87,7 @@ router.post('/tag-off', function(req, res){
     console.log(card_details.card_no)
     database.getConnection()
         .then(conn=>{
-            conn.query('UPDATE register SET tag_in = 0, date=?, time=? WHERE reader_id=?', [date, time, card_details.card_no])
+            conn.query('UPDATE register SET zone = ?, date=?, time=? WHERE reader_id=?', ['Outside', date, time, card_details.card_no])
             .catch(console.log)
             .then(conn.end)
         })  

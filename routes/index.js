@@ -17,7 +17,7 @@ var _card_no = -1;
 router.get('/', function(req, res, next) {
   database.getConnection()
     .then(conn => {
-      conn.query('SELECT card_manager.name, register.reader_id, register.tag_in, register.date, register.time FROM register INNER JOIN card_manager ON register.reader_id = card_manager.reader_id ORDER BY time DESC')
+      conn.query('SELECT card_manager.name, register.reader_id, register.zone, register.date, register.time FROM register INNER JOIN card_manager ON register.reader_id = card_manager.reader_id ORDER BY time DESC')
           .then(rows => {res.render('index', {info:rows});})
           .then(conn.end)
           .catch(console.log)
@@ -57,7 +57,7 @@ router.get('/avea.html', function(req, res){
 
     database.getConnection()
     .then(conn =>{
-      conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
+      conn.query('SELECT zone FROM register WHERE reader_id = ?', [req.query.code])
         .then((rows) => {
           if(rows.length < 1){
             card_details.is_exist = false;
@@ -90,19 +90,20 @@ router.get('/avea.php', function(req, res){
 
     database.getConnection()
     .then(conn =>{
-      conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
+      conn.query('SELECT zone FROM register WHERE reader_id = ?', [req.query.code])
         .then((rows) => {
           if(rows.length < 1){
             console.log("Card does not exist in register");
           }
           else{
               console.log(rows[0]);
-              if(rows[0].tag_in == 0 || rows[0].tag_in == 1){
+              if(rows[0].zone == 0 || rows[0].zone == 1){
                 conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
                 .then((rows1) => {
                   return Promise.all([
-                    conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
-                    conn.query('INSERT tag_history SET name = ?, tag_status = ?, time = ?', [rows1[0].name, rows[0].tag_in, time + " " + date])
+                    // must update to switch zone depending on which board your at
+                    //conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
+                    //conn.query('INSERT tag_history SET name = ?, tag_status = ?, time = ?', [rows1[0].name, rows[0].tag_in, time + " " + date])
                   ])
                 })
                 .catch(console.log)

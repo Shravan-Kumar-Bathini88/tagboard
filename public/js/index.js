@@ -6,7 +6,7 @@ function details(){
       .then(result => {
          name = result.details.name;
          card_no = result.details.card_no;
-         status = result.details.tag_in;
+         status = result.details.zone;
          date = result.details.date;
          time = result.details.time;
          is_update = result.details.is_update;

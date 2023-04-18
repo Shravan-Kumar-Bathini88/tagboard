@@ -54,7 +54,7 @@ app.use('*', (req, res, next) => {
     name:'',
     date:-1,
     time:-1,
-    tag_in:-1,
+    zone:'',
     card_no:-1,
     is_update:-1
  }
@@ -67,7 +67,7 @@ database.getConnection()
                 hmi.name = rows[0].name;
                 hmi.date = rows[0].date;
                 hmi.time = rows[0].time;
-                hmi.tag_in = rows[0].tag_in;
+                hmi.zone = rows[0].zone;
                 hmi.card_no = rows[0].reader_id;
                 hmi.is_update = rows[0].is_update;
                 res.locals.hmi = hmi;
