@@ -11,15 +11,12 @@ block content
     thead
       tr
         th(scope='col') Date
-        th(scope='col') Tag Status
+        th(scope='col') Zone
     tbody
       each row in info
         tr
           td(id='date' class = 'className')=row.time
-          if(row.tag_zone == 1)
-            td(id='tagged_off' class='tagStatus')="Tagged Off"
-          else
-            td(id='tagged_in' class='tagStatus')="Tagged On" 
+          td(id='zone' class='tagStatus')=row.zone
 
 block scripts
   script(src='/js/index.js')

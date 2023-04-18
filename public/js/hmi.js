@@ -19,17 +19,37 @@ function hmi_update(){
                 x[1].innerText = "Date: " + date;
                 x[2].innerText = "Time: " + time;
                 
-                if(zone == ''){
-                    y[0].innerText = 'TAGGED ON';
+                if(zone == 'Green'){
+                    y[0].innerText = zone;
                     $("body").removeClass('bg-danger');
+                    $("body").removeClass('bg-warning');
+                    $("body").removeClass('bg-info');
                     $("body").removeClass('bg-dark');
                     $("body").addClass('bg-success');   
                 }
-                else if(zone == ''){
-                    y[0].innerText = 'TAGGED OFF';
+                else if(zone == 'Yellow'){
+                    y[0].innerText = zone;
                     $("body").removeClass('bg-success');
+                    $("body").removeClass('bg-danger');
+                    $("body").removeClass('bg-info');
                     $("body").removeClass('bg-dark');
-                    $("body").addClass('bg-danger');                
+                    $("body").addClass('bg-warning');                
+                }
+                else if(zone == 'Red'){
+                    y[0].innerText = zone;
+                    $("body").removeClass('bg-success');
+                    $("body").removeClass('bg-warning');
+                    $("body").removeClass('bg-info');
+                    $("body").removeClass('bg-dark');
+                    $("body").addClass('bg-danger'); 
+                }
+                else if(zone == 'Outside'){
+                    y[0].innerText = zone;
+                    $("body").removeClass('bg-danger');
+                    $("body").removeClass('bg-success');
+                    $("body").removeClass('bg-warning');
+                    $("body").removeClass('bg-dark');
+                    $("body").addClass('bg-info'); 
                 }
                 
                 timeout_ret =setTimeout(function(){
@@ -48,6 +68,8 @@ function hmi_update(){
                 y[0].innerText = 'Please tap card to tag in/out';
                 $("body").removeClass('bg-success');
                 $("body").removeClass('bg-danger');
+                $("body").removeClass('bg-warning');
+                $("body").removeClass('bg-info');
                 $("body").addClass('bg-dark');   
             }
         })

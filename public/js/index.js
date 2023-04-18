@@ -6,7 +6,7 @@ function details(){
       .then(result => {
          name = result.details.name;
          card_no = result.details.card_no;
-         status = result.details.zone;
+         zone = result.details.zone;
          date = result.details.date;
          time = result.details.time;
          is_update = result.details.is_update;
@@ -21,24 +21,42 @@ function details(){
            var rows = [];
            for(i=0; i < x.length; i++){
               if(x[i].innerText == name){
-                 if(status == 1){
-                    w[i].innerText = 'Tagged On';
-                 }
-                 else{
-                     w[i].innerText = 'Tagged Off';
-                 }
-                 z[i].innerText = date + ' ' + time;
+                  w[i].innerText = zone;
+                  z[i].innerText = date + ' ' + time;
               }
            }
            $('#register_table tr td:nth-child(3)').each(function(){
             var rowText = $(this).text();
             rows.push(rowText);
-            if(rowText == 'Tagged Off'){
-               $(this).css('background-color', '#008000');
-            }
-            else{
-               $(this).css('background-color', '#FF0000');
-            }
+
+            if(rowText == 'Green'){
+               $(this).removeClass('bg-danger');
+               $(this).removeClass('bg-warning');
+               $(this).removeClass('bg-info');
+               $(this).removeClass('bg-dark');
+               $(this).addClass('bg-success');   
+           }
+           else if(rowText == 'Yellow'){
+               $(this).removeClass('bg-success');
+               $(this).removeClass('bg-danger');
+               $(this).removeClass('bg-info');
+               $(this).removeClass('bg-dark');
+               $(this).addClass('bg-warning');                
+           }
+           else if(rowText == 'Red'){
+               $(this).removeClass('bg-success');
+               $(this).removeClass('bg-warning');
+               $(this).removeClass('bg-info');
+               $(this).removeClass('bg-dark');
+               $(this).addClass('bg-danger'); 
+           }
+           else if(rowText == 'Outside'){
+               $(this).removeClass('bg-danger');
+               $(this).removeClass('bg-success');
+               $(this).removeClass('bg-warning');
+               $(this).removeClass('bg-dark');
+               $(this).addClass('bg-info'); 
+           }
          })
          
          /*setTimeout(function(){
