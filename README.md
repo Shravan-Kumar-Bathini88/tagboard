@@ -1,0 +1,61 @@
+# Tagboard
+
+Version: 1.4 - P0 Oz Minerals
+
+Electronic tagboard system running on Node.js
+Manages the tagging on and off of RFID cards in a centralised database across multiple tagboards.
+Running the application in a web browser allows access to UI for viewing card statuses, add new cards and view tag history.
+
+## Version Changes
+
+Replacing a tag on/off parameter to instead denote zones, tagboards are placed at the border of two zones and will switch a card between those zones.
+
+## Getting Started
+
+These instructions will get you a copy of the project up and running.
+
+### Prerequisites
+
+```
+** Linux **
+apt-get install nodejs
+apt-get install npm
+apt-get install chromium-browser
+apt-get install forever
+
+** Windows **
+Install [chocolatey](https://chocolatey.org/install)
+choco install nodejs-lts
+```
+
+### Database
+
+```
+Describe how to setup the server here
+```
+
+### Installing HMI
+
+```
+git clone https://github.com/MineARC/tagboard.git
+cd tagboard
+npm install
+./tagboard.sh
+```
+
+### Installing Server
+
+```
+git clone https://github.com/MineARC/tagboard.git
+cd biora
+npm install
+npm start
+
+Open localhost in browser
+```
+
+## Authors
+
+* **Mitchell Pontague** - [mitchellpontague](https://github.com/mitchellpontague)
+* **Nicholas Ebsworth** - [ThatWrenchDev](https://github.com/ThatWrenchDev)
+
