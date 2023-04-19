@@ -5,15 +5,19 @@ block styles
   - title = __('Login')
 
 block content
-  .row 
-    .col-12.input-group 
-      .input-group-prepend
-        span.input-group-text #{__('Username')}:
-      input#userInput.form-control(type='user')
-  .row
-    .col-12.input-group 
-      .input-group-prepend
-        span.input-group-text #{__('Password')}:
-      input#userInput.form-control(type='password')
-  .row
-    button#confirmBtn.btn.btn-success.btn-block Confirm
+  div#login
+    .row 
+      .col-12.input-group 
+        .input-group-prepend
+          span.input-group-text #{__('Email')}:
+        input#userInput.form-control(type='user')
+    .row
+      .col-12.input-group 
+        .input-group-prepend
+          span.input-group-text #{__('Password')}:
+        input#passInput.form-control(type='password')
+    .row
+      button#confirmBtn.btn.btn-success.btn-block Confirm
+
+block scripts
+  script(src='/js/login.js')
