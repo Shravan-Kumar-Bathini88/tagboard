@@ -5,8 +5,10 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 //var sassMiddleware = require('node-sass-middleware');
 var bodyParser = require('body-parser');
+var passport = require('passport');
 
 var indexRouter = require('./routes/index');
+var mainRouter = require('./routes/main');
 var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
 var addUser     = require('./routes/add-user');
@@ -17,8 +19,9 @@ var card_details  = require('./public/js/global').card_details;
 
 
 var i18n = require('i18n');
-var database = require('./database')
-var trigger = require('./trigger')
+var database = require('./database');
+var trigger = require('./trigger');
+var auth = require('./auth');
 
 
 i18n.configure({
@@ -48,6 +51,8 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
+
+app.use(passport.initialize());
 
 app.use('*', (req, res, next) => {
   var hmi = {
@@ -90,11 +95,12 @@ app.use('*', (req, res, next) =>{
 });
 
 app.use('/', indexRouter);
-app.use('/users', usersRouter);
-app.use('/api', api);
-app.use('/add-user', addUser);
-app.use('/hmi-update', hmi_update);
-app.use('/tag-history', tag_history);
+app.use('/main', auth.isUser, mainRouter)
+app.use('/users', auth.isUser, usersRouter);
+app.use('/api', auth.isUser, api);
+app.use('/add-user', auth.isAdmin, addUser);
+app.use('/hmi-update', auth.isUser, hmi_update);
+app.use('/tag-history', auth.isAdmin, tag_history);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

@@ -1,0 +1,19 @@
+extends layout 
+
+block styles
+  link(rel='stylesheet' type='text/css' href='/css/login.css')
+  - title = __('Login')
+
+block content
+  .row 
+    .col-12.input-group 
+      .input-group-prepend
+        span.input-group-text #{__('Username')}:
+      input#userInput.form-control(type='user')
+  .row
+    .col-12.input-group 
+      .input-group-prepend
+        span.input-group-text #{__('Password')}:
+      input#userInput.form-control(type='password')
+  .row
+    button#confirmBtn.btn.btn-success.btn-block Confirm
