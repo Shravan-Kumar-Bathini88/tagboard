@@ -5,12 +5,10 @@ block styles
   - title = __('Dashboard')
 
 block content
-  button(id = 'register_new_user')
-    | Register a new user
-  button(id = 'manual_zone')
-    | Manual Zone Change  
-  button(id = 'tag_history')
-    | Tag History
+  span
+    button(id = 'register_new_user') Register a new user
+    button(id = 'manual_zone') Manual Zone Change  
+    button(id = 'tag_history') Tag History
   table(id = 'register_table')
     tr
       th(id='nameHeader') Name
