@@ -10,12 +10,12 @@ block content
       .col-12.input-group 
         .input-group-prepend
           span.input-group-text #{__('Email')}:
-        input#userInput.form-control(type='user')
+        input#userInput.form-control(type='user', maxLength='100')
     .row
       .col-12.input-group 
         .input-group-prepend
           span.input-group-text #{__('Password')}:
-        input#passInput.form-control(type='password')
+        input#passInput.form-control(type='password', maxLength='100')
     .row
       button#confirmBtn.btn.btn-success.btn-block Confirm
 

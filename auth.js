@@ -1,22 +1,33 @@
 var passport = require('passport');
 var ldapStrategy = require('passport-ldapauth');
 
-var options = {
+var OPTS = {
     server: {
-        url: '',
-        bindDN: '',
-        bindCredentials: '',
-        searchBase: '',
-        searchFilter: '',
-        searchAttributes: [],
-        tlsOptions: {},
-    }
+        url: 'ldap://ldap.forumsys.com:389',
+        bindDN: 'cn=read-only-admin,dc=example,dc=com',
+        bindCredentials: 'password',
+        searchBase: 'dc=example,dc=com',
+        searchFilter: '(uid={{username}})',
+    },
+    handleErrorsAsFailures: true,
+    failureErrorCallback: function(err){console.log(err);}
 }
 
-passport.use(new ldapStrategy({ options, function(user, done) {
+/*
+test server settings (username= newton, password=password)
+
+url: 'ldap://ldap.forumsys.com:389',
+bindDN: 'cn=read-only-admin,dc=example,dc=com',
+bindCredentials: 'password',
+searchBase: 'dc=example,dc=com',
+searchFilter: '(uid={{username}})',
+
+*/
+
+passport.use(new ldapStrategy( OPTS, function(user, done) {
     console.log("Passport LDAP authentication");
     done(null, user);
-} }));
+} ));
 
 passport.serializeUser((user, done) => { done(null, user); });
 
