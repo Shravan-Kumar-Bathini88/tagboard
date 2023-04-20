@@ -1,5 +1,6 @@
 var createError = require('http-errors');
 var express = require('express');
+var session = require('express-session');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
@@ -23,6 +24,13 @@ var database = require('./database');
 var trigger = require('./trigger');
 var auth = require('./auth');
 
+var sessionOptions = {
+  key : 'Session Cookie',
+  secret: 'secret', 
+  resave: true, 
+  saveUninitialized: true,
+  cookie : { secure : false, maxAge : 900000 }
+}
 
 i18n.configure({
   directory : __dirname + '/locales',
@@ -41,7 +49,7 @@ app.set('view engine', 'pug');
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
+app.use(cookieParser(sessionOptions.secret));
 // app.use(sassMiddleware({
 //   src: path.join(__dirname, 'public'),
 //   dest: path.join(__dirname, 'public'),
@@ -52,6 +60,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
+app.use(session(sessionOptions));
+app.use(passport.session());
 app.use(passport.initialize());
 
 app.use('*', (req, res, next) => {
@@ -98,9 +108,9 @@ app.use('/', indexRouter);
 app.use('/main', auth.isUser, mainRouter)
 app.use('/users', auth.isUser, usersRouter);
 app.use('/api', auth.isUser, api);
-app.use('/add-user', auth.isAdmin, addUser);
-app.use('/hmi-update', auth.isUser, hmi_update);
-app.use('/tag-history', auth.isAdmin, tag_history);
+app.use('/add-user', auth.isUser, addUser);
+app.use('/hmi-update', hmi_update);
+app.use('/tag-history', auth.isUser, tag_history);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

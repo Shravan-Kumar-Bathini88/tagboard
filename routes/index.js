@@ -12,6 +12,6 @@ router.get('/logout', function(req, res, next) {
   res.redirect('/');
   });
 
-router.post('/login', passport.authenticate('ldapauth', {session: false}), (req, res, next) => { res.sendStatus(200); })
+router.post('/login', passport.authenticate('ldapauth', {session: true}), (req, res, next) => { res.sendStatus(200); })
 
 module.exports  = router;
