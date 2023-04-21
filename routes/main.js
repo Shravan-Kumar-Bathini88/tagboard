@@ -1,5 +1,5 @@
 var express = require('express');
-var database = require('../database');
+var knex = require('../database');
 const moment = require('moment');
 var router = express.Router();
 var details = require('../public/js/global').details;
@@ -15,14 +15,16 @@ var _card_no = -1;
 
 /* GET home page. */
 router.get('/', function(req, res, next) {
-  database.getConnection()
-    .then(conn => {
-      conn.query('SELECT card_manager.name, register.reader_id, register.zone, register.date, register.time FROM register INNER JOIN card_manager ON register.reader_id = card_manager.reader_id ORDER BY time DESC')
-          .then(rows => {res.render('index', {info:rows});})
-          .then(conn.end)
-          .catch(console.log)
+
+  knex('register')
+    .innerJoin('card_manager', 'register.reader_id', 'card_manager.reader_id')
+    .select('card_manager.name', 'register.reader_id', 'register.zone', 'register.date', 'register.time')
+    .orderBy('time', 'desc')
+    .then((rows) => {
+      res.render('index', {info:rows});
     })
     .catch(console.log);
+
 });
 
 router.post('/submit', function(req,res){
@@ -31,23 +33,15 @@ router.post('/submit', function(req,res){
 })
 
 router.post('/update-database', function(req, res){
-  database.getConnection()
-    .then(conn => {
-      conn.query('UPDATE register SET is_update = 0 WHERE reader_id=?', [req.body.card_no])
-      .catch(console.log)
-      .then(conn.end)
-    })
-    .then(() => {res.sendStatus(200);})
-    .catch(console.log);
-});
 
-router.get('/login', function(req, res){
-  const users = [
-    {id:1, username:'admin'},
-    {id:2, username:'support'},
-  ];
-  res.locals.isLocal = false;
-  res.render('login',  {users: users});
+  knex('register')
+    .where('reader_id', req.body.card_no)
+    .update('is_update', 0)
+    .then(() => {
+      res.sendStatus(200);
+    })
+    .catch(console.log);
+
 });
 
 router.get('/avea.html', function(req, res){
@@ -55,22 +49,22 @@ router.get('/avea.html', function(req, res){
     var rec_no = req.query.recno;
     var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
 
-    database.getConnection()
-    .then(conn =>{
-      conn.query('SELECT zone FROM register WHERE reader_id = ?', [req.query.code])
-        .then((rows) => {
-          if(rows.length < 1){
-            card_details.is_exist = false;
-            card_details.card_no = req.query.code;
-          }
-          else{
-            card_details.is_exist = true;
-            card_details.card_no = req.query.code;
-      }
-    })
-    .then(conn.end)})
-    .catch(console.log)
-    .then(() => {res.send(avea_cmd)}); 
+    knex('register')
+      .where('reader_id', req.query.code)
+      .select('zone')
+      .then((rows) => {
+        if(rows.length < 1){
+          card_details.is_exist = false;
+          card_details.card_no = req.query.code;
+        }
+        else{
+          card_details.is_exist = true;
+          card_details.card_no = req.query.code;
+        }
+      })
+      .then(() => {res.send(avea_cmd)})
+      .catch(console.log);
+
   }
 })
 
@@ -88,41 +82,60 @@ router.get('/avea.php', function(req, res){
     
     _card_no = req.query.code;
 
-    database.getConnection()
-    .then(conn =>{
-      conn.query('SELECT zone FROM register WHERE reader_id = ?', [req.query.code])
-        .then((rows) => {
-          if(rows.length < 1){
-            console.log("Card does not exist in register");
+    knex('register')
+      .where('reader_id', req.query.code)
+      .select('zone')
+      .then((rows) =>{
+
+        if(rows.length < 1){
+          console.log("Card does not exist in register");
+        }
+        else{
+          console.log(rows[0]);
+
+          // define the two zones for this tagboard
+          // else term is the default zone
+          var newZone;
+          if(rows[0].zone == 'Outside') {
+            newZone = 'Green';
           }
-          else{
-            console.log(rows[0]);
+          else {
+            newZone = 'Outside';
+          }
 
-            // define the two zones for this tagboard
-            // else term is the default zone
-            var newZone;
-            if(rows[0].zone == 'Outside') {
-              newZone = 'Green';
-            }
-            else {
-              newZone = 'Outside';
-            }
-
-            conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
+          knex('card_manager')
+            .where('reader_id', req.query.code)
+            .select('name')
             .then((rows1) => {
-              return Promise.all([
-                conn.query('UPDATE register SET name = ?, zone = ?, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, newZone, date, time, req.query.code]),
-                conn.query('INSERT tag_history SET name = ?, tag_zone = ?, time = ?', [rows1[0].name, rows[0].zone, time + " " + date])
-              ])
+
+              knex('register')
+                .insert({
+                  name: rows1[0].name,
+                  zone: newZone,
+                  date: date,
+                  time: time,
+                  is_update: 1,
+                })
+                .catch(console.log);
+
+              knex('tag_history')
+                .insert({
+                  name: rows1[0].name,
+                  tag_zone: rows[0].zone,
+                  time: time + " " + date,
+                })
+                .catch(console.log);
+
             })
-            .catch(console.log)
+            .catch(console.log);
+
+        }
+      })
+      .then(() => {
+        res.send(avea_cmd)
+      })    
+      .catch(console.log);
           
-          }
-    })
-    .then(conn.end)
-    })
-    .catch(console.log)
-    .then(() => {res.send(avea_cmd)});         
   }
   else if(req.query.cmd == 'PU'){
     var d = new Date;

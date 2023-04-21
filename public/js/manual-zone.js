@@ -7,7 +7,7 @@ $('#outside').on('click', function(element){
             })
             .done(() => {
                 element.preventDefault();
-                window.location.href = '/'})
+                window.location.href = '/main'})
             .fail(() => {});
 
     }
@@ -16,7 +16,7 @@ $('#outside').on('click', function(element){
     }
 })
 
-$('green').on('click', function(element){
+$('#green').on('click', function(element){
     if(($('#cardNumber').val()).length == 10){
 
         $.post('change-zone', {
@@ -25,7 +25,7 @@ $('green').on('click', function(element){
             })
             .done(() => {
                 element.preventDefault();
-                window.location.href = '/'})
+                window.location.href = '/main'})
             .fail(() => {});
 
     }
@@ -34,7 +34,7 @@ $('green').on('click', function(element){
     }
 })
 
-$('#yelloow').on('click', function(element){
+$('#yellow').on('click', function(element){
     if(($('#cardNumber').val()).length == 10){
 
         $.post('change-zone', {
@@ -43,7 +43,7 @@ $('#yelloow').on('click', function(element){
             })
             .done(() => {
                 element.preventDefault();
-                window.location.href = '/'})
+                window.location.href = '/main'})
             .fail(() => {});
 
     }
@@ -61,7 +61,7 @@ $('#red').on('click', function(element){
             })
             .done(() => {
                 element.preventDefault();
-                window.location.href = '/'})
+                window.location.href = '/main'})
             .fail(() => {});
 
     }

@@ -13,8 +13,8 @@ $( "#confirm" ).on('click', function( event ) {
         card_no:card_no,
         is_exist:is_exist
     })
-    .done(() => {window.location.href = '/';})
-    .fail(() => {window.location.href = '/';});
+    .done(() => {window.location.href = '/main';})
+    .fail(() => {window.location.href = '/main';});
     event.preventDefault();
 });
 

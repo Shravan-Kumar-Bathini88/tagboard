@@ -30,7 +30,7 @@ function nextPage() {
 
 $('#decline').on('click', function(element){
     element.preventDefault();
-    window.location.href = '/';
+    window.location.href = '/main';
 })
 
 $('#confirm').on('click', function(element){

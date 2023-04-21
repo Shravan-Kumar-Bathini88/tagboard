@@ -1,6 +1,5 @@
 var express = require('express');
 var router = express.Router();
-var database = require('../database');
 
 /* GET users listing. */
 router.get('/', function(req, res, next) { res.json({details : res.locals.hmi}); });
