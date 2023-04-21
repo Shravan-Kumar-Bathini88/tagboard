@@ -1,5 +1,17 @@
-const mariadb = require('mariadb');
-const pool =
-    mariadb.createPool({host : 'localhost', user : 'guardian', password : 'Guardian1', database : 'guardian', connectionLimit : 5});
+const knex = require('knex')({
+    client: 'mssql',
+    connection: {
+        host: 'localhost',
+        port: 1433,
+        user: 'tagboard',
+        password: 'LongPassword1',
+        database: 'tagboard',
+        pool: {
+            max: 5,
+            min: 0,
+            idleTimeoutMillis: 150000,
+        },
+    }
+});
 
-module.exports = pool;
+module.exports = knex;

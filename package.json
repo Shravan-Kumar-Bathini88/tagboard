@@ -16,9 +16,11 @@
     "http-errors": "~1.6.3",
     "i18n": "^0.10.0",
     "javascript-stringify": "^2.0.1",
+    "knex": "^2.4.2",
     "mariadb": "^2.4.0",
     "moment": "^2.29.1",
     "morgan": "~1.9.1",
+    "mssql": "^9.1.1",
     "mysql": "^2.18.1",
     "mysql-events": "0.0.11",
     "passport": "^0.6.0",
@@ -26,6 +28,7 @@
     "pug": "2.0.0-beta11",
     "screenfull": "^5.0.2",
     "socket.io": "^2.3.0",
+    "tedious": "^16.0.0",
     "uest": "^1.0.20"
   }
 }

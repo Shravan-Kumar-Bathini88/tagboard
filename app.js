@@ -20,7 +20,7 @@ var card_details  = require('./public/js/global').card_details;
 
 
 var i18n = require('i18n');
-var database = require('./database');
+var knex = require('./database');
 var trigger = require('./trigger');
 var auth = require('./auth');
 
@@ -72,31 +72,30 @@ app.use('*', (req, res, next) => {
     zone:'',
     card_no:-1,
     is_update:-1
- }
+  }
 
-database.getConnection()
-      .then(conn=>{
-        conn.query('SELECT * FROM register WHERE is_update=1')
-        .then((rows) => {
-              if(rows.length > 0){
-                hmi.name = rows[0].name;
-                hmi.date = rows[0].date;
-                hmi.time = rows[0].time;
-                hmi.zone = rows[0].zone;
-                hmi.card_no = rows[0].reader_id;
-                hmi.is_update = rows[0].is_update;
-                res.locals.hmi = hmi;
-                next();
-            }
-              else{
-                hmi.is_update = 0;
-                res.locals.hmi = hmi;
-                next();
-              }
-        })
-          .catch(console.log)
-          .then(conn.end)
-      })   
+  knex('register')
+    .select('*')
+    .where('is_update', 1)
+    .then((rows) => {
+      if(rows.length > 0){
+        hmi.name = rows[0].name;
+        hmi.date = rows[0].date;
+        hmi.time = rows[0].time;
+        hmi.zone = rows[0].zone;
+        hmi.card_no = rows[0].reader_id;
+        hmi.is_update = rows[0].is_update;
+        res.locals.hmi = hmi;
+        next();
+      }
+      else{
+        hmi.is_update = 0;
+        res.locals.hmi = hmi;
+        next();
+      }
+    })
+    .catch(console.log)
+    .finally(() => {})
 });
 
 app.use('*', (req, res, next) =>{
