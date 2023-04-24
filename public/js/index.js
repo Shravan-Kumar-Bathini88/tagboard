@@ -12,51 +12,34 @@ function details(){
          is_update = result.details.is_update;
       })
       .then(() => {
-         if(is_update){
-           var i;
-           var w = document.getElementsByClassName('tagStatus');
-           var x = document.getElementsByClassName('className');
-           var y = document.getElementsByClassName('classCardId');
-           var z = document.getElementsByClassName('classDate');
-           var rows = [];
-           for(i=0; i < x.length; i++){
-              if(x[i].innerText == name){
-                  w[i].innerText = zone;
-                  z[i].innerText = date + ' ' + time;
-              }
-           }
-           $('#register_table tr td:nth-child(3)').each(function(){
+         var i;
+         var w = document.getElementsByClassName('tagStatus');
+         var x = document.getElementsByClassName('className');
+         var y = document.getElementsByClassName('classCardId');
+         var z = document.getElementsByClassName('classDate');
+         var rows = [];
+         for(i=0; i < x.length; i++){
+            if(x[i].innerText == name){
+               w[i].innerText = zone;
+               z[i].innerText = date + ' ' + time;
+            }
+         }
+         $('#register_table tr td:nth-child(3)').each(function(){
             var rowText = $(this).text();
             rows.push(rowText);
 
             if(rowText == 'Green'){
-               $(this).removeClass('bg-danger');
-               $(this).removeClass('bg-warning');
-               $(this).removeClass('bg-info');
-               $(this).removeClass('bg-dark');
-               $(this).addClass('bg-success');   
-           }
-           else if(rowText == 'Yellow'){
-               $(this).removeClass('bg-success');
-               $(this).removeClass('bg-danger');
-               $(this).removeClass('bg-info');
-               $(this).removeClass('bg-dark');
-               $(this).addClass('bg-warning');                
-           }
-           else if(rowText == 'Red'){
-               $(this).removeClass('bg-success');
-               $(this).removeClass('bg-warning');
-               $(this).removeClass('bg-info');
-               $(this).removeClass('bg-dark');
-               $(this).addClass('bg-danger'); 
-           }
-           else if(rowText == 'Outside'){
-               $(this).removeClass('bg-danger');
-               $(this).removeClass('bg-success');
-               $(this).removeClass('bg-warning');
-               $(this).removeClass('bg-dark');
-               $(this).addClass('bg-info'); 
-           }
+               $(this).css('background-color', '#14A44D');
+            }
+            else if(rowText == 'Yellow'){
+                  $(this).css('background-color', '#E4A11B');             
+            }
+            else if(rowText == 'Red'){
+                  $(this).css('background-color', '#DC4C64');
+            }
+            else{
+               $(this).css('background-color', '#54B4D3');
+            }
          })
          
          /*setTimeout(function(){
@@ -65,7 +48,7 @@ function details(){
             })
             .done(() => {console.log})
             .fail(() => {console.log});}, 2000);*/
-        }
+        
       })
 }
 
