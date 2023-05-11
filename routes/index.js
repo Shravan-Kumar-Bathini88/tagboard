@@ -17,7 +17,7 @@ var _card_no = -1;
 router.get('/', function(req, res, next) {
   database.getConnection()
     .then(conn => {
-      conn.query('SELECT card_manager.name, register.reader_id, register.tag_in, register.date, register.time FROM register INNER JOIN card_manager ON register.reader_id = card_manager.reader_id ORDER BY time DESC')
+      conn.query('SELECT name, reader_id, tag_in, date, time FROM register ORDER BY time DESC')
           .then(rows => {res.render('index', {info:rows});})
           .then(conn.end)
           .catch(console.log)
@@ -98,7 +98,7 @@ router.get('/avea.php', function(req, res){
           else{
               console.log(rows[0]);
               if(rows[0].tag_in == 0 || rows[0].tag_in == 1){
-                conn.query('SELECT name FROM card_manager WHERE reader_id = ?', [req.query.code])
+                conn.query('SELECT name FROM register WHERE reader_id = ?', [req.query.code])
                 .then((rows1) => {
                   return Promise.all([
                     conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
