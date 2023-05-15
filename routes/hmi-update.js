@@ -28,16 +28,27 @@ router.post('/update', function(req, res){
   res.sendStatus(200);
 });
 
+// TEST FUNCTION TO UPDATE HMI
+router.post('/update', function(req, res){
+  hmi.name = 'Brad Thorp';
+  hmi.date = '16/03/2023';
+  hmi.time = '09:31:52';
+  hmi.tag_in = 0;
+  hmi.card_no = 9434766;
+  hmi.is_update = 1;
+  
+  res.sendStatus(200);
+});
+
 // reset card data to blank
 router.post('/clear_update', function(req, res){
-  hmi = {
-    name:'',
-    date:-1,
-    time:-1,
-    tag_in:-1,
-    card_no:-1,
-    is_update:-1
- }
+  hmi.name = '';
+  hmi.date = -1;
+  hmi.time = -1;
+  hmi.tag_in = -1;
+  hmi.card_no = -1;
+  hmi.is_update = -1;
+
   res.sendStatus(200);
 });
 

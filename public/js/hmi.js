@@ -115,11 +115,6 @@ $('#validate-btn').on('click', function(){
     }
 });
 
-// function to tag off a card
-function tag_off(){
-
-}
-
 // function to create the numpad
 function numpad() {
     // clear out number box then show numpad
@@ -192,7 +187,7 @@ function hmi_update(){
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
                             updateInterval = setInterval(hmi_update, 500);
-                        }, 3000);
+                        }, 2500);
                 })
                 .fail((res) => {
                     // display error message 
@@ -212,7 +207,7 @@ function hmi_update(){
                         .done(() => {console.log()})
                         .fail(() => {console.log()});
                         updateInterval = setInterval(hmi_update, 500);
-                    }, 3000);
+                    }, 2500);
                 });
             }
             else{
