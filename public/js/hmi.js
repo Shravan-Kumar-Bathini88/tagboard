@@ -48,25 +48,17 @@ $('#validate-btn').on('click', function(){
         })
         .then(() =>{
             // attempt to tag card in/out and assign it the lamp code
-            $.post('/hmi-update/update-database', {code: inputcodeElement.val()})
+            $.post('/hmi-update/tag_on', {code: inputcodeElement.val()})
                 .done(() => {
                     $('#numpad').modal('hide');
                         // generate tag on/off screen
                         x[0].innerText = "Name: " + name;
                         x[1].innerText = "Date: " + date;
                         x[2].innerText = "Time: " + time;
-                        if(tag_in == 1){
-                            y[0].innerText = 'TAGGED ON';
-                            $("body").removeClass('bg-danger');
-                            $("body").removeClass('bg-dark');
-                            $("body").addClass('bg-success');   
-                        }
-                        else if(tag_in == 0){
-                            y[0].innerText = 'TAGGED OFF';
-                            $("body").removeClass('bg-success');
-                            $("body").removeClass('bg-dark');
-                            $("body").addClass('bg-danger');                
-                        }
+                        y[0].innerText = 'TAGGED ON';
+                        $("body").removeClass('bg-danger');
+                        $("body").removeClass('bg-dark');
+                        $("body").addClass('bg-success');   
                         
                         // allow wait time before polling for card again
                         timeout_ret =setTimeout(function(){
@@ -123,6 +115,11 @@ $('#validate-btn').on('click', function(){
     }
 });
 
+// function to tag off a card
+function tag_off(){
+
+}
+
 // function to create the numpad
 function numpad() {
     // clear out number box then show numpad
@@ -171,8 +168,54 @@ function hmi_update(){
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
             // if new data is found then launch numpad
-            if(is_update == 1){
+            if(is_update == 1 && tag_in == 1){
                 numpad();
+            }
+            else if(is_update == 1){
+                // send card data to server
+                $.post('/hmi-update/tag_off')
+                .done(() => {
+                    $('#numpad').modal('hide');
+                        // generate tag off screen
+                        x[0].innerText = "Name: " + name;
+                        x[1].innerText = "Date: " + date;
+                        x[2].innerText = "Time: " + time;
+                        y[0].innerText = 'TAGGED OFF';
+                        $("body").removeClass('bg-success');
+                        $("body").removeClass('bg-dark');
+                        $("body").addClass('bg-danger');     
+                        
+                        // allow wait time before polling for card again
+                        timeout_ret =setTimeout(function(){
+                            $.post('clear_update')
+                            .done(() => {console.log()})
+                            .fail(() => {console.log()});
+                            clearTimeout(timout_numpad);
+                            inputcodeElement.val('');
+                            updateInterval = setInterval(hmi_update, 500);
+                        }, 3000);
+                })
+                .fail((res) => {
+                    // display error message 
+                    console.log(res.status + ' ' + res.responseText);
+
+                    Toastify({
+                        text: res.responseText,
+                        duration: 3000,
+                        backgroundColor: "red",
+                        position: "center",
+                    }).showToast();
+
+                    // allow wait time before polling for card again
+                    timeout_ret =setTimeout(function(){
+                        $.post('clear_update')
+                        .done(() => {console.log()})
+                        .fail(() => {console.log()});
+                        clearTimeout(timout_numpad);
+                        inputcodeElement.val('');
+                        updateInterval = setInterval(hmi_update, 500);
+                    }, 3000);
+                });
             }
             else{
                 // otherwise display default screen

@@ -42,7 +42,7 @@ router.post('/clear_update', function(req, res){
 });
 
 // update the database with the new tag status and lamp code
-router.post('/update-database', function(req, res){
+router.post('/tag_on', function(req, res){
 
 // check if the timestamp in tags is in the last 15 seconds
   database.getConnection()
@@ -76,6 +76,20 @@ router.post('/update-database', function(req, res){
     })
   })
   .catch(console.log);
+});
+
+// update the database with the new tag status and lamp code
+router.post('/tag_off', function(req, res){
+
+  // update the register table with new tag status and clear lamp id
+  database.getConnection()
+    .then(conn => {
+      conn.query('UPDATE register SET tag_in = ?, lamp_code = NULL WHERE reader_id=?', [(hmi.tag_in == 1 ? 0 : 1),  hmi.card_no])
+      .catch(console.log)
+      .then(conn.end)
+    })
+    .then(res.sendStatus(200))
+    .catch(res.status(500).send('Error accessing database'));
 });
 
 module.exports = router;
