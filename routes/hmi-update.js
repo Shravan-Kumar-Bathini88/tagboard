@@ -5,6 +5,8 @@ var hmi = require('../public/js/global').hmi;
 var database = require('../database');
 const e = require('express');
 
+const HOME_NODE = 1;
+
 // grab scanned card data
 router.get('/', function(req, res, next) { 
     res.json({hmi: hmi});
@@ -13,19 +15,6 @@ router.get('/', function(req, res, next) {
 // display hmi screen
 router.get('/preview', function(req, res, next) {
     res.render('hmi');
-});
-
-// TEST FUNCTION TO UPDATE HMI
-router.post('/update', function(req, res){
-  hmi = {
-    name:'Brad Thorp',
-    date: '16/03/2023',
-    time:'09:31:52',
-    tag_in: 1,
-    card_no: 9434766,
-    is_update: 1
- }
-  res.sendStatus(200);
 });
 
 // TEST FUNCTION TO UPDATE HMI
@@ -67,8 +56,8 @@ router.post('/tag_on', function(req, res){
         var last_timestamp = rows[0].timestamp;
         var diff = timestamp - last_timestamp;
 
-        // CHECK FOR SATELIITE NODE
-        if (diff < 15000) {
+        // if the tag is in the last 15 seconds and sat node is correct then update the register table ---- MUST SET HOME NODE
+        if (diff < 15000 && rows[0].sat_node == HOME_NODE) {
           // update the register table with new tag status and lamp id
           database.getConnection()
             .then(conn => {
