@@ -2,6 +2,7 @@ var express = require('express');
 var database = require('../database');
 const moment = require('moment');
 var router = express.Router();
+var hmi = require('../public/js/global').hmi;
 var details = require('../public/js/global').details;
 var card_details = require('../public/js/global').card_details;
 var server_ip = require('../public/js/global').server_ip;
@@ -50,6 +51,7 @@ router.get('/login', function(req, res){
   res.render('login',  {users: users});
 });
 
+// check php message from avea card reader -- UNUSED
 router.get('/avea.html', function(req, res){
   if(req.query.cmd == 'REC'){
     var rec_no = req.query.recno;
@@ -74,20 +76,24 @@ router.get('/avea.html', function(req, res){
   }
 })
 
+// check php message from avea card reader
 router.get('/avea.php', function(req, res){
   is_exist = false;
   
-
+  // Configure current time string
   let now = new Date();
   let date = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
   var time = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
 
+  // if message is a read card then check if card exists in database
   if(req.query.cmd == 'REC'){
+    // format card number
     var rec_no = req.query.recno;
     var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
     
     _card_no = req.query.code;
 
+    // check status of card in database
     database.getConnection()
     .then(conn =>{
       conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
@@ -96,24 +102,21 @@ router.get('/avea.php', function(req, res){
             console.log("Card does not exist in register");
           }
           else{
-              console.log(rows[0]);
-              if(rows[0].tag_in == 0 || rows[0].tag_in == 1){
-                conn.query('SELECT name FROM register WHERE reader_id = ?', [req.query.code])
-                .then((rows1) => {
-                  return Promise.all([
-                    conn.query('UPDATE register SET name = ?,tag_in = !tag_in, date = ?, time = ?, is_update = 1 WHERE reader_id = ?', [rows1[0].name, date, time, req.query.code]),
-                    conn.query('INSERT tag_history SET name = ?, tag_status = ?, time = ?', [rows1[0].name, rows[0].tag_in, time + " " + date])
-                  ])
-                })
-                .catch(console.log)
+            // if exists then set data to current scanned data
+            hmi.name = rows[0].name;
+            hmi.date = date;
+            hmi.time = time;
+            hmi.tag_in = rows[0].tag_in;
+            hmi.card_no = req.query.code;
+            hmi.is_update = 1;
           }
-      }
-    })
+        })
     .then(conn.end)
     })
     .catch(console.log)
     .then(() => {res.send(avea_cmd)});         
   }
+  // does something ?
   else if(req.query.cmd == 'PU'){
     var d = new Date;
     var d_str = d.getFullYear()+'-'+(zeroFill(d.getMonth()+1, 2))+'-'+zeroFill(d.getDate(), 2)+' '+zeroFill(d.getHours(), 2)+':'

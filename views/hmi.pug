@@ -11,21 +11,51 @@ block content
     p(class='details') 
     p(class='details') 
     p(class='details') 
-//-  
-  if tag_in
-    body(style='background-color:#FF0000')
-    p(class='alert')
-      | TAGGED ON
-    p(class='details') Name: #{name}
-    p(class='details') Date: #{date}
-    p(class='details') Time: #{time}
-  else
-    body(style='background-color:#008000')
-    p(class='alert')
-      | TAGGED OFF
-    p(class='details') Name: #{name}
-    p(class='details') Date: #{date}
-    p(class='details') Time: #{time}
+    button.btn#test.btn-success.btn-block.py-4 test tag
+
+block main
+  .modal.fade#numpad(data-backdrop="static", data-keyboard="false")
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-body
+          .container-fluid
+            .row.equal
+              .col-12.input-group
+                .input-group-prepend
+                  span.input-group-text #{__('Cap Lamp 3 Digit Code')}:
+            .row.equal
+              .col-12.input-group
+                input#input-field.form-control(type='text', placeholder=__("Enter your code"), maxlength='3', readonly='readonly')
+
+            .numpad-container
+              .row.equal
+                .col-4
+                  button#0_0_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 7
+                .col-4
+                  button#0_1_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 8
+                .col-4
+                  button#0_2_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 9
+              .row.equal
+                .col-4
+                  button#1_0_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 4
+                .col-4
+                  button#1_1_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 5
+                .col-4
+                  button#1_2_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 6
+              .row.equal
+                .col-4
+                  button#2_0_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 1
+                .col-4
+                  button#2_1_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 2
+                .col-4
+                  button#2_2_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 3
+              .row.equal
+                .col-4
+                  button#remove-btn.btn.btn-danger.btn-block(onclick='this.blur();') Clear
+                .col-4
+                  button#3_1_div.code-btn.btn.btn-success.btn-block(onclick='this.blur();') 0
+                .col-4
+                  button#validate-btn.btn.btn-info.btn-block(onclick='this.blur();') Submit
 
 block scripts
   script(src='/js/hmi.js')    
