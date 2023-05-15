@@ -7,6 +7,7 @@ var logger = require('morgan');
 var bodyParser = require('body-parser');
 
 //var indexRouter = require('./routes/index');
+var aveaRouter  = require('./routes/avea');
 var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
 var addUser     = require('./routes/add-user');
@@ -55,6 +56,7 @@ app.use('*', (req, res, next) =>{
 });
 
 //app.use('/', indexRouter);
+app.use('/avea', aveaRouter);
 app.use('/users', usersRouter);
 app.use('/api', api);
 app.use('/add-user', addUser);
