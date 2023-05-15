@@ -6,7 +6,7 @@ var logger = require('morgan');
 //var sassMiddleware = require('node-sass-middleware');
 var bodyParser = require('body-parser');
 
-var indexRouter = require('./routes/index');
+//var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
 var addUser     = require('./routes/add-user');
@@ -49,47 +49,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
-app.use('*', (req, res, next) => {
-  var hmi = {
-    name:'',
-    date:-1,
-    time:-1,
-    tag_in:-1,
-    card_no:-1,
-    is_update:-1
- }
-
-database.getConnection()
-      .then(conn=>{
-        conn.query('SELECT * FROM register WHERE is_update=1')
-        .then((rows) => {
-              if(rows.length > 0){
-                hmi.name = rows[0].name;
-                hmi.date = rows[0].date;
-                hmi.time = rows[0].time;
-                hmi.tag_in = rows[0].tag_in;
-                hmi.card_no = rows[0].reader_id;
-                hmi.is_update = rows[0].is_update;
-                res.locals.hmi = hmi;
-                next();
-            }
-              else{
-                hmi.is_update = 0;
-                res.locals.hmi = hmi;
-                next();
-              }
-        })
-          .catch(console.log)
-          .then(conn.end)
-      })   
-});
-
 app.use('*', (req, res, next) =>{
   res.locals.card_details = card_details;
   next();
 });
 
-app.use('/', indexRouter);
+//app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/api', api);
 app.use('/add-user', addUser);

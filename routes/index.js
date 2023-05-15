@@ -26,22 +26,6 @@ router.get('/', function(req, res, next) {
     .catch(console.log);
 });
 
-router.post('/submit', function(req,res){
-  console.log(req.body);
-  res.redirect('/');
-})
-
-router.post('/update-database', function(req, res){
-  database.getConnection()
-    .then(conn => {
-      conn.query('UPDATE register SET is_update = 0 WHERE reader_id=?', [req.body.card_no])
-      .catch(console.log)
-      .then(conn.end)
-    })
-    .then(() => {res.sendStatus(200);})
-    .catch(console.log);
-});
-
 router.get('/login', function(req, res){
   const users = [
     {id:1, username:'admin'},

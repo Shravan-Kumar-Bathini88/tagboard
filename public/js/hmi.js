@@ -48,7 +48,7 @@ $('#validate-btn').on('click', function(){
         })
         .then(() =>{
             // attempt to tag card in/out and assign it the lamp code
-            $.post('/hmi-update/tag_on', {code: inputcodeElement.val()})
+            $.post('/hmi-update/tag_on', {reader_id: card_no, code: inputcodeElement.val()})
                 .done(() => {
                     $('#numpad').modal('hide');
                         // generate tag on/off screen
@@ -168,12 +168,12 @@ function hmi_update(){
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
             // if new data is found then launch numpad
-            if(is_update == 1 && tag_in == 1){
+            if(is_update == 1 && tag_in == 0){
                 numpad();
             }
             else if(is_update == 1){
                 // send card data to server
-                $.post('/hmi-update/tag_off')
+                $.post('/hmi-update/tag_off', {reader_id: card_no})
                 .done(() => {
                     $('#numpad').modal('hide');
                         // generate tag off screen
@@ -186,12 +186,11 @@ function hmi_update(){
                         $("body").addClass('bg-danger');     
                         
                         // allow wait time before polling for card again
+                        clearInterval(updateInterval);
                         timeout_ret =setTimeout(function(){
                             $.post('clear_update')
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
-                            clearTimeout(timout_numpad);
-                            inputcodeElement.val('');
                             updateInterval = setInterval(hmi_update, 500);
                         }, 3000);
                 })
@@ -207,12 +206,11 @@ function hmi_update(){
                     }).showToast();
 
                     // allow wait time before polling for card again
+                    clearInterval(updateInterval);
                     timeout_ret =setTimeout(function(){
                         $.post('clear_update')
                         .done(() => {console.log()})
                         .fail(() => {console.log()});
-                        clearTimeout(timout_numpad);
-                        inputcodeElement.val('');
                         updateInterval = setInterval(hmi_update, 500);
                     }, 3000);
                 });

@@ -21,7 +21,7 @@ router.post('/update', function(req, res){
     name:'Brad Thorp',
     date: '16/03/2023',
     time:'09:31:52',
-    tag_in: 0,
+    tag_in: 1,
     card_no: 9434766,
     is_update: 1
  }
@@ -47,9 +47,9 @@ router.post('/tag_on', function(req, res){
 // check if the timestamp in tags is in the last 15 seconds
   database.getConnection()
   .then(conn => {
-    conn.query('SELECT tags.timestamp, tags.sat_node FROM tags JOIN known_tags ON tags.tracking_id = known_tags.tracking_id WHERE known_tags.label = ?', [req.body.code])
+    conn.query('SELECT tags.timestamp, tags.sat_node FROM tags JOIN known_tags ON tags.tracking_id = known_tags.tracking_id WHERE known_tags.id = ?', [req.body.code])
     .then((rows) => {
-      console.log(rows.length);
+      console.log(rows.length + ' ' + req.body.code + ' ' + req.body.reader_id);
       if(rows.length > 0) {
         var date = new Date();
         var timestamp = date.getTime();
@@ -57,12 +57,11 @@ router.post('/tag_on', function(req, res){
         var diff = timestamp - last_timestamp;
 
         // CHECK FOR SATELIITE NODE
-        console.log(diff);
         if (diff < 15000) {
           // update the register table with new tag status and lamp id
           database.getConnection()
             .then(conn => {
-              conn.query('UPDATE register SET tag_in = ?, lamp_code = ? WHERE reader_id=?', [(hmi.tag_in == 1 ? 0 : 1), req.body.code, hmi.card_no])
+              conn.query('UPDATE register SET tag_in = ?, lamp_code = ? WHERE reader_id=?', [1, req.body.code, req.body.reader_id])
               .catch(console.log)
               .then(conn.end)
             })
@@ -84,12 +83,12 @@ router.post('/tag_off', function(req, res){
   // update the register table with new tag status and clear lamp id
   database.getConnection()
     .then(conn => {
-      conn.query('UPDATE register SET tag_in = ?, lamp_code = NULL WHERE reader_id=?', [(hmi.tag_in == 1 ? 0 : 1),  hmi.card_no])
+      conn.query('UPDATE register SET tag_in = ?, lamp_code = NULL WHERE reader_id=?', [0,  req.body.reader_id])
       .catch(console.log)
       .then(conn.end)
     })
     .then(res.sendStatus(200))
-    .catch(res.status(500).send('Error accessing database'));
+    .catch(console.log);
 });
 
 module.exports = router;
