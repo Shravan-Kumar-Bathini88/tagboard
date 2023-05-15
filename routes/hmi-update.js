@@ -22,7 +22,7 @@ router.post('/update', function(req, res){
   hmi.name = 'Brad Thorp';
   hmi.date = '16/03/2023';
   hmi.time = '09:31:52';
-  hmi.tag_in = 0;
+  hmi.tag_in = 1;
   hmi.card_no = 9434766;
   hmi.is_update = 1;
   
@@ -51,17 +51,23 @@ router.post('/tag_on', function(req, res){
     .then((rows) => {
       console.log(rows.length + ' ' + req.body.code + ' ' + req.body.reader_id);
       if(rows.length > 0) {
-        var date = new Date();
-        var timestamp = date.getTime();
+        var now = new Date();
+        var timestamp = now.getTime();
         var last_timestamp = rows[0].timestamp;
         var diff = timestamp - last_timestamp;
+
+        var dateStr = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
+        var timeStr = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
 
         // if the tag is in the last 15 seconds and sat node is correct then update the register table ---- MUST SET HOME NODE
         if (diff < 15000 && rows[0].sat_node == HOME_NODE) {
           // update the register table with new tag status and lamp id
           database.getConnection()
             .then(conn => {
-              conn.query('UPDATE register SET tag_in = ?, lamp_code = ? WHERE reader_id=?', [1, req.body.code, req.body.reader_id])
+              return Promise.all([
+                conn.query('UPDATE register SET tag_in = ?, date = ?, time = ?, lamp_code = ? WHERE reader_id=?', [1, dateStr, timeStr, req.body.code, req.body.reader_id]),
+                conn.query('INSERT INTO tag_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, ?)', [req.body.name, 1, dateStr + ' ' + timeStr, req.body.code])
+              ])
               .catch(console.log)
               .then(conn.end)
             })
@@ -79,16 +85,32 @@ router.post('/tag_on', function(req, res){
 
 // update the database with the new tag status and lamp code
 router.post('/tag_off', function(req, res){
+  var now = new Date();
+  var dateStr = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
+  var timeStr = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
 
   // update the register table with new tag status and clear lamp id
   database.getConnection()
     .then(conn => {
-      conn.query('UPDATE register SET tag_in = ?, lamp_code = NULL WHERE reader_id=?', [0,  req.body.reader_id])
+      return Promise.all([
+        conn.query('UPDATE register SET tag_in = ?, date = ?, time = ?, lamp_code = NULL WHERE reader_id=?', [0, dateStr, timeStr, req.body.reader_id]),
+        conn.query('INSERT INTO tag_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, NULL)', [req.body.name, 0, dateStr + ' ' + timeStr])
+      ])
       .catch(console.log)
       .then(conn.end)
     })
     .then(res.sendStatus(200))
     .catch(console.log);
 });
+
+function zeroFill( number, width )
+  {
+    width -= number.toString().length;
+    if ( width > 0 )
+    {
+      return new Array( width + (/\./.test( number ) ? 2 : 1) ).join( '0' ) + number;
+    }
+    return number + ""; // always return a string
+  }
 
 module.exports = router;

@@ -12,14 +12,16 @@ block content
       tr
         th(scope='col') Date
         th(scope='col') Tag Status
+        th(scope='col') Lamp
     tbody
       each row in info
         tr
-          td(id='date' class = 'className')=row.time
+          td(id='date' class = 'className')= row.time
           if(row.tag_status == 1)
-            td(id='tagged_off' class='tagStatus')="Tagged Off"
-          else
             td(id='tagged_in' class='tagStatus')="Tagged On" 
+          else
+            td(id='tagged_off' class='tagStatus')="Tagged Off"
+          td(id='lamp_code')= row.lamp_code
 
 block scripts
   script(src='/js/index.js')

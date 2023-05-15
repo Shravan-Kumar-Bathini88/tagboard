@@ -48,7 +48,7 @@ $('#validate-btn').on('click', function(){
         })
         .then(() =>{
             // attempt to tag card in/out and assign it the lamp code
-            $.post('/hmi-update/tag_on', {reader_id: card_no, code: inputcodeElement.val()})
+            $.post('/hmi-update/tag_on', {reader_id: card_no, name: name, code: inputcodeElement.val()})
                 .done(() => {
                     $('#numpad').modal('hide');
                         // generate tag on/off screen
@@ -168,7 +168,7 @@ function hmi_update(){
             }
             else if(is_update == 1){
                 // send card data to server
-                $.post('/hmi-update/tag_off', {reader_id: card_no})
+                $.post('/hmi-update/tag_off', {reader_id: card_no, name: name})
                 .done(() => {
                     $('#numpad').modal('hide');
                         // generate tag off screen

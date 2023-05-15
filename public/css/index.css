@@ -35,11 +35,11 @@
     color: white;
 }
 
-#tagged_in{
+#tagged_off{
     background-color:#FF0000;
 }
 
-#tagged_off{
+#tagged_in{
     background-color:#008000;
 }
 
