@@ -78,22 +78,45 @@ $('#validate-btn').on('click', function(){
                             updateInterval = setInterval(hmi_update, 500);
                         }, 3000);
                 })
-                .fail(() => {
-                    alert('failed updating');
+                .fail((res) => {
+                    // display error message and reset numpad timer
+                    console.log(res.status + ' ' + res.responseText);
+
+                    Toastify({
+                        text: res.responseText,
+                        duration: 3000,
+                        backgroundColor: "red",
+                        position: "center",
+                    }).showToast();
+
                     clearTimeout(timout_numpad);
                     inputcodeElement.val('');
                     numpadTimeout();
                 });
         })
         .catch(() => {
-            alert('Error updating database');
+            // display error message and reset numpad timer
+            Toastify({
+                text: "Error accessing database",
+                duration: 3000,
+                backgroundColor: "red",
+                position: "center",
+            }).showToast();
+
             clearTimeout(timout_numpad);
             inputcodeElement.val('');
             numpadTimeout();
         });
     }
     else {
-        alert('Invalid Lamp Code');
+        // display error message and reset numpad timer
+        Toastify({
+            text: "Invalid Lamp Code",
+            duration: 3000,
+            backgroundColor: "red",
+            position: "center",
+        }).showToast();
+
         clearTimeout(timout_numpad);
         inputcodeElement.val('');
         numpadTimeout();
