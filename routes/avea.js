@@ -17,7 +17,7 @@ router.get('/avea.html', function(req, res){
   
       database.getConnection()
       .then(conn =>{
-        conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
+        conn.query('SELECT tag_in FROM cards WHERE code = ?', [req.query.code])
           .then((rows) => {
             if(rows.length < 1){
               card_details.is_exist = false;
@@ -54,7 +54,7 @@ router.get('/avea.html', function(req, res){
       // check status of card in database
       database.getConnection()
       .then(conn =>{
-        conn.query('SELECT tag_in FROM register WHERE reader_id = ?', [req.query.code])
+        conn.query('SELECT cards.*, people.name FROM cards JOIN people WHERE code = ?', [req.query.code])
           .then((rows) => {
             if(rows.length < 1){
               console.log("Card does not exist in register");
