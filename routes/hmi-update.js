@@ -71,7 +71,7 @@ router.post('/tag_on', function(req, res){
                 conn.query('UPDATE cards SET tag_in = ?, timestamp = ?, lamp_code = ? WHERE code=?', [1, now, req.body.code, req.body.reader_id])
               })
               .then(() => {
-                conn.query('INSERT INTO card_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, ?)', [req.body.name, 1, dateStr + ' ' + timeStr, req.body.code])
+                conn.query('INSERT INTO card_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, ?)', [req.body.name, 1, now, req.body.code])
               })
               .catch(console.log)
               .finally(conn.end);
@@ -99,7 +99,7 @@ router.post('/tag_off', function(req, res){
     .then(conn => {
       return Promise.all([
         conn.query('UPDATE cards SET tag_in = ?, timestamp = ? WHERE code=?', [0, now, req.body.reader_id]),
-        conn.query('INSERT INTO card_history (name, tag_status, time) VALUES (?, ?, ?)', [req.body.name, 0, dateStr + ' ' + timeStr]),
+        conn.query('INSERT INTO card_history (name, tag_status, time) VALUES (?, ?, ?)', [req.body.name, 0, now]),
       ])
       .catch(console.log)
       .then(conn.end)
