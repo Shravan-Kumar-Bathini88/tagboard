@@ -5,7 +5,7 @@ var hmi = require('../public/js/global').hmi;
 var database = require('../database');
 const e = require('express');
 
-const HOME_NODE = 1;
+const HOME_NODE = 2;
 
 // grab scanned card data
 router.get('/', function(req, res, next) { 
@@ -47,7 +47,7 @@ router.post('/tag_on', function(req, res){
 // check if the timestamp in tags is in the last 15 seconds
   database.getConnection()
   .then(conn => {
-    conn.query('SELECT tags.timestamp, tags.sat_node FROM tags JOIN known_tags ON tags.tracking_id = known_tags.tracking_id WHERE known_tags.id = ?', [req.body.code])
+    conn.query('SELECT tags.timestamp, tags.node FROM tags JOIN known_tags ON tags.tracking_id = known_tags.tracking_id WHERE known_tags.code = ? ORDER BY tags.timestamp', [req.body.code])
     .then((rows) => {
       console.log(rows.length + ' ' + req.body.code + ' ' + req.body.reader_id);
       if(rows.length > 0) {
@@ -60,16 +60,25 @@ router.post('/tag_on', function(req, res){
         var timeStr = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
 
         // if the tag is in the last 15 seconds and sat node is correct then update the register table ---- MUST SET HOME NODE
-        if (diff < 15000 && rows[0].sat_node == HOME_NODE) {
+        if (diff < 15000 && rows[0].node == HOME_NODE) {
           // update the register table with new tag status and lamp id
           database.getConnection()
             .then(conn => {
               return Promise.all([
-                conn.query('UPDATE register SET tag_in = ?, date = ?, time = ?, lamp_code = ? WHERE reader_id=?', [1, dateStr, timeStr, req.body.code, req.body.reader_id]),
-                conn.query('INSERT INTO tag_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, ?)', [req.body.name, 1, dateStr + ' ' + timeStr, req.body.code])
+                conn.query('SELECT * FROM  cards WHERE lamp_code = ?', [req.body.code]), // check if the lamp code is already in the database
+                conn.query('UPDATE cards SET tag_in = ?, date = ?, time = ?, lamp_code = ? WHERE reader_id=?', [1, dateStr, timeStr, req.body.code, req.body.reader_id]),
+                conn.query('INSERT INTO card_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, ?)', [req.body.name, 1, dateStr + ' ' + timeStr, req.body.code])
               ])
+              .then((rows) => {
+                // if lamp code is in database then replace with null
+                if (rows[0].length > 0) {
+                    for (var i = 0; i < rows[0].length; i++) {
+                      conn.query('UPDATE cards SET lamp_code = NULL WHERE code = ?', [rows[0][i].code]);
+                    }
+                }
+              })
               .catch(console.log)
-              .then(conn.end)
+              .finally(conn.end)
             })
             .then(() => {res.sendStatus(200);})
         } else {
@@ -93,8 +102,8 @@ router.post('/tag_off', function(req, res){
   database.getConnection()
     .then(conn => {
       return Promise.all([
-        conn.query('UPDATE register SET tag_in = ?, date = ?, time = ?, lamp_code = NULL WHERE reader_id=?', [0, dateStr, timeStr, req.body.reader_id]),
-        conn.query('INSERT INTO tag_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, NULL)', [req.body.name, 0, dateStr + ' ' + timeStr])
+        conn.query('UPDATE cards SET tag_in = ?, date = ?, time = ? WHERE reader_id=?', [0, dateStr, timeStr, req.body.reader_id]),
+        conn.query('INSERT INTO card_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, NULL)', [req.body.name, 0, dateStr + ' ' + timeStr]),
       ])
       .catch(console.log)
       .then(conn.end)
