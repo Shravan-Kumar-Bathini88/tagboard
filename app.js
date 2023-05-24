@@ -20,6 +20,7 @@ var card_details  = require('./public/js/global').card_details;
 var i18n = require('i18n');
 var database = require('./database')
 var trigger = require('./trigger')
+var chrome = require('./chrome')
 
 
 i18n.configure({
@@ -56,7 +57,7 @@ app.use('*', (req, res, next) =>{
 });
 
 //app.use('/', indexRouter);
-app.use('/avea', aveaRouter);
+app.use('/', aveaRouter);
 //app.use('/users', usersRouter);
 app.use('/api', api);
 //app.use('/add-user', addUser);
