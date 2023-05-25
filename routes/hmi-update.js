@@ -23,7 +23,7 @@ router.post('/update', function(req, res){
   hmi.date = '16/03/2023';
   hmi.time = '09:31:52';
   hmi.tag_in = 1;
-  hmi.card_no = 9434555;
+  hmi.card_no = 9434569;
   hmi.is_update = 1;
   
   res.sendStatus(200);
@@ -55,28 +55,45 @@ router.post('/tag_on', function(req, res){
         var timestamp = now.getTime();
         var last_timestamp = rows[0].timestamp;
         var diff = timestamp - last_timestamp;
-
-        var dateStr = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
-        var timeStr = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
+        
+        // check comparison works -------------------------------------------------------------------------------------------------------------
 
         // if the tag is in the last 15 seconds and sat node is correct then update the register table ---- MUST SET HOME NODE
         if (diff < 15000 && rows[0].node == HOME_NODE) {
           
-          // update the register table with new tag status and lamp id
           database.getConnection()
             .then(conn => {
-              // first remove all other cards from the lamp
-              conn.query('UPDATE cards SET lamp_code = NULL WHERE lamp_code = ?', [req.body.code])
-              .then(() => {
-                conn.query('UPDATE cards SET tag_in = ?, timestamp = ?, lamp_code = ? WHERE code=?', [1, now, req.body.code, req.body.reader_id])
-              })
-              .then(() => {
-                conn.query('INSERT INTO card_history (name, tag_status, time, lamp_code) VALUES (?, ?, ?, ?)', [req.body.name, 1, now, req.body.code])
-              })
-              .catch(console.log)
-              .finally(conn.end);
+              // grab cards with same lamp code assigned
+              conn.query('SELECT * FROM cards WHERE lamp_code = ?', [req.body.code])
+              .then((rows) => {
+                // if there are no cards with the same lamp code assigned then update the register table with new tag status and lamp id
+                console.log(rows[0]);
+                if (rows.length == 0 || (rows.length >= 1 && rows[0].tag_in == 0)) {
+
+                  // update the register table with new tag status and lamp id
+                  database.getConnection()
+                    .then(conn => {
+                      // first remove all other cards from the lamp
+                      conn.query('UPDATE cards SET lamp_code = NULL WHERE lamp_code = ?', [req.body.code])
+                      .then(() => {
+                                conn.query('UPDATE cards SET tag_in = ?, timestamp = CURRENT_TIMESTAMP, lamp_code = ? WHERE code=?', [1, req.body.code, req.body.reader_id])
+                      })
+                      .then(() => {
+                                conn.query('INSERT INTO card_history (name, tag_status, time, lamp_code) VALUES (?, ?, CURRENT_TIMESTAMP, ?)', [req.body.name, 1, req.body.code])
+                      })
+                      .catch(console.log)
+                      .finally(conn.end);
+                    })
+                    .then(() => {res.sendStatus(200);})
+                    .catch(console.log);
+                
+                } else {
+                  res.status(404).send('Lamp Already Assigned');
+                }
             })
-            .then(() => {res.sendStatus(200);})
+            .catch(console.log)
+            .finally(conn.end);
+          });
         } else {
           res.status(404).send('Lamp Tracking Not Found');
         }
@@ -90,16 +107,12 @@ router.post('/tag_on', function(req, res){
 
 // update the database with the new tag status and lamp code
 router.post('/tag_off', function(req, res){
-  var now = new Date();
-  var dateStr = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
-  var timeStr = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
-
   // update the register table with new tag status and clear lamp id
   database.getConnection()
     .then(conn => {
       return Promise.all([
-        conn.query('UPDATE cards SET tag_in = ?, timestamp = ? WHERE code=?', [0, now, req.body.reader_id]),
-        conn.query('INSERT INTO card_history (name, tag_status, time) VALUES (?, ?, ?)', [req.body.name, 0, now]),
+        conn.query('UPDATE cards SET tag_in = ?, timestamp = CURRENT_TIMESTAMP WHERE code=?', [0, req.body.reader_id]),
+        conn.query('INSERT INTO card_history (name, tag_status, time) VALUES (?, ?, CURRENT_TIMESTAMP)', [req.body.name, 0]),
       ])
       .catch(console.log)
       .then(conn.end)
