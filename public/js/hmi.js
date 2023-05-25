@@ -59,13 +59,14 @@ $('#validate-btn').on('click', function(){
                         $("body").removeClass('bg-danger');
                         $("body").removeClass('bg-dark');
                         $("body").addClass('bg-success');   
+
+                        timeout_numpad = clearInterval(timout_numpad);
                         
                         // allow wait time before polling for card again
                         timeout_ret =setTimeout(function(){
                             $.post('clear_update')
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
-                            clearTimeout(timout_numpad);
                             inputcodeElement.val('');
                             updateInterval = setInterval(hmi_update, 500);
                         }, 3000);
@@ -81,7 +82,6 @@ $('#validate-btn').on('click', function(){
                         position: "center",
                     }).showToast();
 
-                    clearTimeout(timout_numpad);
                     inputcodeElement.val('');
                     numpadTimeout();
                 });
@@ -95,7 +95,6 @@ $('#validate-btn').on('click', function(){
                 position: "center",
             }).showToast();
 
-            clearTimeout(timout_numpad);
             inputcodeElement.val('');
             numpadTimeout();
         });
@@ -109,7 +108,6 @@ $('#validate-btn').on('click', function(){
             position: "center",
         }).showToast();
 
-        clearTimeout(timout_numpad);
         inputcodeElement.val('');
         numpadTimeout();
     }
@@ -135,6 +133,7 @@ function numpad() {
 
 // function to hide the numpad after 10 seconds
 function numpadTimeout() {
+    clearTimeout(timout_numpad);
     timout_numpad = setTimeout(function(){
         // wipe the input field and hide the numpad
         inputcodeElement.val('');
@@ -150,6 +149,7 @@ function numpadTimeout() {
 
 // function to poll for scanned card data
 function hmi_update(){
+    //updateInterval = clearInterval(updateInterval);
     $.get('/hmi-update')
         .then((result) => {
             name = result.hmi.name;
@@ -167,6 +167,8 @@ function hmi_update(){
                 numpad();
             }
             else if(is_update == 1){
+                updateInterval = clearInterval(updateInterval);
+                        
                 // send card data to server
                 $.post('/hmi-update/tag_off', {reader_id: card_no, name: name})
                 .done(() => {
@@ -181,13 +183,12 @@ function hmi_update(){
                         $("body").addClass('bg-danger');     
                         
                         // allow wait time before polling for card again
-                        clearInterval(updateInterval);
                         timeout_ret =setTimeout(function(){
                             $.post('clear_update')
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
                             updateInterval = setInterval(hmi_update, 500);
-                        }, 2500);
+                        }, 3000);
                 })
                 .fail((res) => {
                     // display error message 
@@ -201,13 +202,12 @@ function hmi_update(){
                     }).showToast();
 
                     // allow wait time before polling for card again
-                    clearInterval(updateInterval);
                     timeout_ret =setTimeout(function(){
                         $.post('clear_update')
                         .done(() => {console.log()})
                         .fail(() => {console.log()});
                         updateInterval = setInterval(hmi_update, 500);
-                    }, 2500);
+                    }, 3000);
                 });
             }
             else{
