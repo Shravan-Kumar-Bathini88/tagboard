@@ -20,8 +20,7 @@ var card_details  = require('./public/js/global').card_details;
 var i18n = require('i18n');
 var database = require('./database')
 var trigger = require('./trigger')
-var chrome = require('./chrome')
-
+var firefox = require('./firefox')
 
 i18n.configure({
   directory : __dirname + '/locales',
