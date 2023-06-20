@@ -5,7 +5,7 @@ const knex = require('knex')({
         port: 3306,
         user: 'guardian',
         password: 'Guardian1',
-        database: 'oz_minerals',
+        database: 'tag_oz_minerals',
         pool: {
             max: 100,
             min: 0,
