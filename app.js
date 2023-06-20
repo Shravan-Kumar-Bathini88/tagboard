@@ -8,7 +8,7 @@ var logger = require('morgan');
 var bodyParser = require('body-parser');
 var passport = require('passport');
 
-//var indexRouter = require('./routes/index');
+var indexRouter = require('./routes/index');
 var aveaRouter  = require('./routes/avea');
 //var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
@@ -17,7 +17,6 @@ var hmi_update  = require('./routes/hmi-update');
 //var tag_history = require('./routes/tag-history');
 
 var card_details  = require('./public/js/global').card_details;
-
 
 var i18n = require('i18n');
 var knex = require('./database');
@@ -106,7 +105,7 @@ app.use('*', (req, res, next) =>{
 
 app.use('/', indexRouter);
 app.use('/avea', aveaRouter);
-app.use('/main', auth.isUser, mainRouter)
+//app.use('/main', auth.isUser, mainRouter)
 //app.use('/users', auth.isUser, usersRouter);
 app.use('/api', auth.isUser, api);
 //app.use('/add-user', auth.isUser, addUser);
