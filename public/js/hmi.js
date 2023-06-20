@@ -29,107 +29,107 @@ $('#test').on('click', function(){
     );
 });
 
-// submit button on numpad
-$('#validate-btn').on('click', function(){
-    var x = document.getElementsByClassName("details");
-    var y = document.getElementsByClassName("alert");
+// // submit button on numpad
+// $('#validate-btn').on('click', function(){
+//     var x = document.getElementsByClassName("details");
+//     var y = document.getElementsByClassName("alert");
 
-    // check for valid number
-    if(  inputcodeElement.val() > 0 && inputcodeElement.val() < 1000){
-        // grab scanned card data
-        $.get('/hmi-update')
-        .then((result) => {
-            name = result.hmi.name;
-            date = result.hmi.date;
-            time = result.hmi.time;
-            tag_in  = result.hmi.tag_in;
-            is_update = result.hmi.is_update;
-            card_no = result.hmi.card_no;
-        })
-        .then(() =>{
-            // attempt to tag card in/out and assign it the lamp code
-            $.post('/hmi-update/tag_on', {reader_id: card_no, name: name, code: inputcodeElement.val()})
-                .done(() => {
-                    $('#numpad').modal('hide');
-                        // generate tag on/off screen
-                        x[0].innerText = "Name: " + name;
-                        x[1].innerText = "Date: " + date;
-                        x[2].innerText = "Time: " + time;
-                        y[0].innerText = 'TAGGED ON';
-                        $("body").removeClass('bg-danger');
-                        $("body").removeClass('bg-dark');
-                        $("body").addClass('bg-success');   
+//     // check for valid number
+//     if(  inputcodeElement.val() > 0 && inputcodeElement.val() < 1000){
+//         // grab scanned card data
+//         $.get('/hmi-update')
+//         .then((result) => {
+//             name = result.hmi.name;
+//             date = result.hmi.date;
+//             time = result.hmi.time;
+//             tag_in  = result.hmi.tag_in;
+//             is_update = result.hmi.is_update;
+//             card_no = result.hmi.card_no;
+//         })
+//         .then(() =>{
+//             // attempt to tag card in/out and assign it the lamp code
+//             $.post('/hmi-update/tag_on', {reader_id: card_no, name: name, code: inputcodeElement.val()})
+//                 .done(() => {
+//                     $('#numpad').modal('hide');
+//                         // generate tag on/off screen
+//                         x[0].innerText = "Name: " + name;
+//                         x[1].innerText = "Date: " + date;
+//                         x[2].innerText = "Time: " + time;
+//                         y[0].innerText = 'TAGGED ON';
+//                         $("body").removeClass('bg-danger');
+//                         $("body").removeClass('bg-dark');
+//                         $("body").addClass('bg-success');   
 
-                        timeout_numpad = clearInterval(timout_numpad);
+//                         timeout_numpad = clearInterval(timout_numpad);
                         
-                        // allow wait time before polling for card again
-                        timeout_ret =setTimeout(function(){
-                            $.post('clear_update')
-                            .done(() => {console.log()})
-                            .fail(() => {console.log()});
-                            inputcodeElement.val('');
-                            updateInterval = setInterval(hmi_update, 500);
-                        }, 3000);
-                })
-                .fail((res) => {
-                    // display error message and reset numpad timer
-                    console.log(res.status + ' ' + res.responseText);
+//                         // allow wait time before polling for card again
+//                         timeout_ret =setTimeout(function(){
+//                             $.post('clear_update')
+//                             .done(() => {console.log()})
+//                             .fail(() => {console.log()});
+//                             inputcodeElement.val('');
+//                             updateInterval = setInterval(hmi_update, 500);
+//                         }, 3000);
+//                 })
+//                 .fail((res) => {
+//                     // display error message and reset numpad timer
+//                     console.log(res.status + ' ' + res.responseText);
 
-                    Toastify({
-                        text: res.responseText,
-                        duration: 3000,
-                        backgroundColor: "red",
-                        position: "center",
-                    }).showToast();
+//                     Toastify({
+//                         text: res.responseText,
+//                         duration: 3000,
+//                         backgroundColor: "red",
+//                         position: "center",
+//                     }).showToast();
 
-                    inputcodeElement.val('');
-                    numpadTimeout();
-                });
-        })
-        .catch(() => {
-            // display error message and reset numpad timer
-            Toastify({
-                text: "Error accessing database",
-                duration: 3000,
-                backgroundColor: "red",
-                position: "center",
-            }).showToast();
+//                     inputcodeElement.val('');
+//                     numpadTimeout();
+//                 });
+//         })
+//         .catch(() => {
+//             // display error message and reset numpad timer
+//             Toastify({
+//                 text: "Error accessing database",
+//                 duration: 3000,
+//                 backgroundColor: "red",
+//                 position: "center",
+//             }).showToast();
 
-            inputcodeElement.val('');
-            numpadTimeout();
-        });
-    }
-    else {
-        // display error message and reset numpad timer
-        Toastify({
-            text: "Invalid Lamp Code",
-            duration: 3000,
-            backgroundColor: "red",
-            position: "center",
-        }).showToast();
+//             inputcodeElement.val('');
+//             numpadTimeout();
+//         });
+//     }
+//     else {
+//         // display error message and reset numpad timer
+//         Toastify({
+//             text: "Invalid Lamp Code",
+//             duration: 3000,
+//             backgroundColor: "red",
+//             position: "center",
+//         }).showToast();
 
-        inputcodeElement.val('');
-        numpadTimeout();
-    }
-});
+//         inputcodeElement.val('');
+//         numpadTimeout();
+//     }
+// });
 
-// function to create the numpad
-function numpad() {
-    // clear out number box then show numpad
-    updateInterval = clearInterval(updateInterval);
-    $('#numpad').modal('show');
+// // function to create the numpad
+// function numpad() {
+//     // clear out number box then show numpad
+//     updateInterval = clearInterval(updateInterval);
+//     $('#numpad').modal('show');
 
-    inputcodeElement = $('input#input-field');
+//     inputcodeElement = $('input#input-field');
 
-    // assign the numbers to the buttons
-    var inputs = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-    $('.code-btn').each((index, element) => {
-        $(element).data('number', inputs[index]);
-        $(element).html(inputs[index]);
-    });
+//     // assign the numbers to the buttons
+//     var inputs = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+//     $('.code-btn').each((index, element) => {
+//         $(element).data('number', inputs[index]);
+//         $(element).html(inputs[index]);
+//     });
 
-    numpadTimeout();
-}   
+//     numpadTimeout();
+// }   
 
 // function to hide the numpad after 10 seconds
 function numpadTimeout() {

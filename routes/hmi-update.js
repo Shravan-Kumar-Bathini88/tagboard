@@ -30,14 +30,18 @@ router.post('/update', function(req, res){
 
 // reset card data to blank
 router.post('/clear_update', function(req, res){
+  hmi.name = '';
+  hmi.date = -1;
+  hmi.time = -1;
+  hmi.tag_in = -1;
+  hmi.card_no = -1;
+  hmi.is_update = -1;
 
-  knex('register')
-    .where('reader_id', req.body.card_no)
-    .update('is_update', 0)
-    .then(() => {res.sendStatus(200);})
-    .catch(console.log);
-
+  res.sendStatus(200);
 });
+
+// tag card on - changing zone instead of tag on/off
+
 
 function zeroFill( number, width )
   {
