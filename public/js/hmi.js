@@ -1,3 +1,5 @@
+const { clear } = require("console");
+
 var updateInterval = setInterval(hmi_update, 500);
 var timeout_ret;
 var timout_numpad;
@@ -155,58 +157,63 @@ function hmi_update(){
             name = result.hmi.name;
             date = result.hmi.date;
             time = result.hmi.time;
-            zone  = result.hmi.zone;
+            tag_in  = result.hmi.tag_in;
             is_update = result.hmi.is_update;
             card_no = result.hmi.card_no;
+
+            device = result.device;
         })
         .then(() =>{
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
             if(is_update){
-                x[0].innerText = "Name: " + name;
-                x[1].innerText = "Date: " + date;
-                x[2].innerText = "Time: " + time;
-                
-                if(zone == 'Green'){
-                    y[0].innerText = zone;
-                    $("body").removeClass('bg-danger');
-                    $("body").removeClass('bg-warning');
-                    $("body").removeClass('bg-info');
-                    $("body").removeClass('bg-dark');
-                    $("body").addClass('bg-success');   
-                }
-                else if(zone == 'Yellow'){
-                    y[0].innerText = zone;
-                    $("body").removeClass('bg-success');
-                    $("body").removeClass('bg-danger');
-                    $("body").removeClass('bg-info');
-                    $("body").removeClass('bg-dark');
-                    $("body").addClass('bg-warning');                
-                }
-                else if(zone == 'Red'){
-                    y[0].innerText = zone;
-                    $("body").removeClass('bg-success');
-                    $("body").removeClass('bg-warning');
-                    $("body").removeClass('bg-info');
-                    $("body").removeClass('bg-dark');
-                    $("body").addClass('bg-danger'); 
-                }
-                else if(zone == 'Outside'){
-                    y[0].innerText = zone;
-                    $("body").removeClass('bg-danger');
-                    $("body").removeClass('bg-success');
-                    $("body").removeClass('bg-warning');
-                    $("body").removeClass('bg-dark');
-                    $("body").addClass('bg-info'); 
-                }
-                
-                timeout_ret =setTimeout(function(){
-                    $.post('clear_update',{
-                        card_no: card_no,
+
+                $.post('/hmi-update/tag_on')
+                    .done(() => {
+
+                        x[0].innerText = "Name: " + name;
+                        x[1].innerText = "Date: " + date;
+                        x[2].innerText = "Time: " + time;
+
+                        if(tag_in == device.zoneOne){
+                            y[0].innerText = device.zoneOne;
+                            $("body").removeClass('bg-danger');
+                            $("body").removeClass('bg-warning');
+                            $("body").removeClass('bg-info');
+                            $("body").removeClass('bg-dark');
+                            $("body").addClass('bg-success');   
+                        }
+                        else {
+                            y[0].innerText = device.zoneTwo;
+                            $("body").removeClass('bg-success');
+                            $("body").removeClass('bg-danger');
+                            $("body").removeClass('bg-info');
+                            $("body").removeClass('bg-dark');
+                            $("body").addClass('bg-warning');                
+                        }
+
+                        updateInterval = clearInterval(updateInterval);
+                        
+                        timeout_ret =setTimeout(function(){
+                            $.post('clear_update')
+                            .done(() => {console.log()})
+                            .fail(() => {console.log()});
+
+                            updateInterval = setInterval(hmi_update, 500);
+                        }, 2500);
                     })
-                    .done(() => {console.log()})
-                    .fail(() => {console.log()});
-                }, 2500);
+                    .fail((res) => {
+                        $.post('clear_update')
+                        .done(() => {console.log()})
+                        .fail(() => {console.log()});
+
+                        Toastify({
+                            text: res.responseText,
+                            duration: 3000,
+                            backgroundColor: "red",
+                            position: "center",
+                        }).showToast();
+                    });
             }
             else{
                 // otherwise display default screen

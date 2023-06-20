@@ -15,8 +15,9 @@ var api         = require('./routes/api');
 //var addUser     = require('./routes/add-user');
 var hmi_update  = require('./routes/hmi-update');
 //var tag_history = require('./routes/tag-history');
-
 var card_details  = require('./public/js/global').card_details;
+
+const HMI_ID = 1;
 
 var i18n = require('i18n');
 var knex = require('./database');
@@ -66,6 +67,20 @@ app.use(passport.initialize());
 
 app.use('*', (req, res, next) =>{
   res.locals.card_details = card_details;
+  next();
+});
+
+app.use('*', (req, res, next) =>{
+  // grab the current device details from the database
+  knex('hmi')
+    .select('*') 
+    .where('id', HMI_ID)
+    .then((rows) => {
+      res.locals.device.id = rows[0].id;
+      res.locals.device.zoneOne = rows[0].zoneOne;
+      res.locals.device.zoneTwo = rows[0].zoneTwo;
+    })
+    .catch(console.log)
   next();
 });
 
