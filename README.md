@@ -1,6 +1,6 @@
 # Tagboard
 
-Version: 1.4 - P0 Oz Minerals
+Version: 1.4 - PO748 Oz Minerals
 
 Electronic tagboard system running on Node.js
 Manages the tagging on and off of RFID cards in a centralised database across multiple tagboards.
