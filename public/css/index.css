@@ -35,6 +35,14 @@
     color: white;
 }
 
+#tagged_off{
+    background-color:#FF0000;
+}
+
+#tagged_in{
+    background-color:#008000;
+}
+
 #register_new_user{
     border: none;
     color: black;
