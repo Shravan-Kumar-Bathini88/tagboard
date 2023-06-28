@@ -73,12 +73,18 @@ app.use('*', (req, res, next) =>{
 app.use('*', (req, res, next) =>{
   // grab the current device details from the database
   knex('hmi')
-    .select('*') 
+    .select([
+      'hmi.*',
+      'z1.name as zoneOneName',
+      'z2.name as zoneTwoName',
+      'z1.colour as zoneOneColour',
+      'z2.colour as zoneTwoColour',
+    ]) 
+    .leftJoin('zones as z1', 'hmi.zoneOne', 'z1.id')
+    .leftJoin('zones as z2', 'hmi.zoneTwo', 'z2.id')
     .where('id', HMI_ID)
     .then((rows) => {
-      res.locals.device.id = rows[0].id;
-      res.locals.device.zoneOne = rows[0].zoneOne;
-      res.locals.device.zoneTwo = rows[0].zoneTwo;
+      res.locals.device = rows[0];
     })
     .catch(console.log)
   next();

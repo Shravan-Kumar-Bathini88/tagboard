@@ -175,21 +175,15 @@ function hmi_update(){
                         x[1].innerText = "Date: " + date;
                         x[2].innerText = "Time: " + time;
 
-                        if(tag_in == device.zoneOne){
-                            y[0].innerText = device.zoneOne;
-                            $("body").removeClass('bg-danger');
-                            $("body").removeClass('bg-warning');
-                            $("body").removeClass('bg-info');
-                            $("body").removeClass('bg-dark');
-                            $("body").addClass('bg-success');   
+                        if(tag_in == device.zoneTwo){
+                            y[0].innerText = device.zoneTwoName;
+                            $("body").removeClass('bg-success');
+                            $("body").css('background-color', device,zoneTwoColour);
                         }
                         else {
-                            y[0].innerText = device.zoneTwo;
+                            y[0].innerText = device.zoneOneName;
                             $("body").removeClass('bg-success');
-                            $("body").removeClass('bg-danger');
-                            $("body").removeClass('bg-info');
-                            $("body").removeClass('bg-dark');
-                            $("body").addClass('bg-warning');                
+                            $("body").css('background-color', device,zoneOneColour);       
                         }
 
                         updateInterval = clearInterval(updateInterval);
@@ -222,10 +216,6 @@ function hmi_update(){
                 x[1].innerText = " ";
                 x[2].innerText = "\nREADY";
                 y[0].innerText = 'Please tap card to tag in/out';
-                $("body").removeClass('bg-success');
-                $("body").removeClass('bg-danger');
-                $("body").removeClass('bg-warning');
-                $("body").removeClass('bg-info');
                 $("body").addClass('bg-dark');   
             }
         })
