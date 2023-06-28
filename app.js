@@ -7,6 +7,7 @@ var logger = require('morgan');
 //var sassMiddleware = require('node-sass-middleware');
 var bodyParser = require('body-parser');
 var passport = require('passport');
+var fs = require('fs');
 
 var indexRouter = require('./routes/index');
 var aveaRouter  = require('./routes/avea');
@@ -17,7 +18,36 @@ var hmi_update  = require('./routes/hmi-update');
 //var tag_history = require('./routes/tag-history');
 var card_details  = require('./public/js/global').card_details;
 
-const HMI_ID = 1;
+// generate an id for the HMI or grab one from included text file
+var HMI_ID = null;
+
+try{
+  // check the included text file for an HMI ID
+  fs.readFile('./hmi_id.txt', (err, contents) => {
+
+    if(err) {
+      // error if the file doesn't exist
+      // generate a random ID and save it to the included text file
+      var id = Math.floor(Math.random() * 10000).toString();
+      fs.writeFile('./hmi_id.txt', id, (err) => {
+        if(err) throw err;
+        console.log('HMI ID file created');
+      });
+
+      HMI_ID = id;
+    }
+    else {
+      // grab the HMI ID from the text file
+      console.log("HMI ID: " + contents);
+      HMI_ID = contents;
+    }
+  });
+} catch (err) {
+
+  console.log("Error reading HMI ID file: ");
+  throw err;
+
+}
 
 var i18n = require('i18n');
 var knex = require('./database');
@@ -72,29 +102,45 @@ app.use('*', (req, res, next) =>{
 
 app.use('*', (req, res, next) =>{
   // grab the current device details from the database
-  knex('hmi')
+  knex('hmis')
     .select([
-      'hmi.*',
+      'hmis.*',
       'z1.name as zoneOneName',
       'z2.name as zoneTwoName',
       'z1.colour as zoneOneColour',
       'z2.colour as zoneTwoColour',
     ]) 
-    .leftJoin('zones as z1', 'hmi.zoneOne', 'z1.id')
-    .leftJoin('zones as z2', 'hmi.zoneTwo', 'z2.id')
-    .where('id', HMI_ID)
+    .leftJoin('zones as z1', 'hmis.zoneOne', 'z1.id')
+    .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
+    .where('hmis.id', HMI_ID)
     .then((rows) => {
-      res.locals.device = rows[0];
+
+      if(rows.length === 0){
+        // if the HMI ID doesn't exist in the database, create it
+        knex('hmis')
+          .insert({
+            id: HMI_ID,
+            name: 'HMI ' + HMI_ID,
+          })
+          .then(() => {
+            res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID};
+            next();
+          })
+          .catch(console.log);
+      }
+      else {
+        res.locals.device = rows[0];
+        next();
+      }
     })
     .catch(console.log)
-  next();
 });
 
 app.use('/', indexRouter);
 app.use('/avea', aveaRouter);
 //app.use('/main', auth.isUser, mainRouter)
 //app.use('/users', auth.isUser, usersRouter);
-app.use('/api', auth.isUser, api);
+app.use('/api', api);
 //app.use('/add-user', auth.isUser, addUser);
 app.use('/hmi-update', hmi_update);
 //app.use('/tag-history', auth.isUser, tag_history);
