@@ -22,8 +22,7 @@ router.post('/update', function(req, res){
   hmi.name = 'Brad Thorp';
   hmi.date = '16/03/2023';
   hmi.time = '09:31:52';
-  hmi.tag_in = 1;
-  hmi.card_no = 9434569;
+  hmi.card_no = 2222222;
   hmi.is_update = 1;
   
   res.sendStatus(200);
@@ -42,61 +41,73 @@ router.post('/clear_update', function(req, res){
 });
 
 // tag card on - changing zone instead of tag on/off
-router.post('/tag-on', function(req, res){
-
+router.post('/tag_on', function(req, res){
   knex('cards as c')
     .select([
       'c.tag_in as tag_in', 
-      'c.name as name', 
+      'p.name as name', 
       'z.name as zone_name'
     ])
-    .leftJoin('zones as z', 'cards.tag_in', 'z.id')
-    .where('code', req.body.card_no)
+    .leftJoin('people as p', 'c.person', 'p.id')
+    .leftJoin('zones as z', 'c.tag_in', 'z.id')
+    .where('c.code', req.body.card_no)
     .then((rows) => {
-      var newZone = '';
 
-      // check if card is tagged into either of the zones for this HMI
-      if(rows[0].tag_in == res.locals.device.zoneOne){
-        // flip zone to the first zone - this is also the default zone
-        newZone = res.locals.device.zoneOne;
+      if(rows.length === 0){
+        // card not found
+        res.status(404).send('Card Not Found');
       }
-      else if(rows[0].tag_in == res.locals.device.zoneTwo){
-        // flip zone to the second zone
-        newZone = res.locals.device.zoneTwo;
+      else if(!res.locals.device.zoneOne || !res.locals.device.zoneTwo){
+        // no zones assigned to this HMI
+        res.status(404).send('Tagboard Zones Are Not Configured');
       }
       else{
-        // not tagged into either so tag into default and flag alert
-        newZone = res.locals.device.zoneOne;
+        var newZone = '';
 
-        knex('alerts')
-          .insert({ state: 0, code: 'TAG', label: rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOne, modified: knex.fn.now() })
-          .then(() => {
-            console.log('Alert added');
-          }
-        );
-      }
+        // check if card is tagged into either of the zones for this HMI
+        if(rows[0].tag_in == res.locals.device.zoneOne){
+          // flip zone to the first zone - this is also the default zone
+          newZone = res.locals.device.zoneOne;
+        }
+        else if(rows[0].tag_in == res.locals.device.zoneTwo){
+          // flip zone to the second zone
+          newZone = res.locals.device.zoneTwo;
+        }
+        else{
+          // not tagged into either so tag into default and flag alert
+          newZone = res.locals.device.zoneOne;
 
-      // update card with new zone
-      knex('cards')
-        .where('code', req.body.card_no)
-        .update({
-          tag_in: newZone,
-          timestamp: knex.fn.now(),
-        })
-        .then(() => {
-          // update card history
-          knex('card_history')
-            .insert({
-              name: rows[0].name,
-              tag_status: newZone,
-              time: knex.fn.now(),
-            })
+          knex('alerts')
+            .insert({ state: 0, code: 'TAG', label: rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
             .then(() => {
-              res.sendStatus(200);
-            })
-        });
+              console.log('Alert added');
+            }
+          );
+        }
+
+        // update card with new zone
+        knex('cards')
+          .where('code', req.body.card_no)
+          .update({
+            tag_in: newZone,
+            timestamp: knex.fn.now(),
+          })
+          .then(() => {
+            // update card history
+            knex('card_history')
+              .insert({
+                name: rows[0].name,
+                tag_status: newZone,
+                time: knex.fn.now(),
+              })
+              .then(() => {
+                res.sendStatus(200);
+              })
+          });
+
+      }
     })
-    .catch(res.status(500).send('Database error'));
+    .catch(console.log);
 });
 
 function zeroFill( number, width )

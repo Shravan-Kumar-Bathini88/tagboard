@@ -1,5 +1,3 @@
-const { clear } = require("console");
-
 var updateInterval = setInterval(hmi_update, 500);
 var timeout_ret;
 var timout_numpad;
@@ -151,7 +149,6 @@ function numpadTimeout() {
 
 // function to poll for scanned card data
 function hmi_update(){
-    //updateInterval = clearInterval(updateInterval);
     $.get('/hmi-update')
         .then((result) => {
             name = result.hmi.name;
@@ -166,27 +163,28 @@ function hmi_update(){
         .then(() =>{
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
-            if(is_update){
+            if(is_update == 1){
+                updateInterval = clearInterval(updateInterval);
 
-                $.post('/hmi-update/tag_on')
+                $.post('/hmi-update/tag_on', {card_no: card_no})
                     .done(() => {
-
+                        
                         x[0].innerText = "Name: " + name;
                         x[1].innerText = "Date: " + date;
                         x[2].innerText = "Time: " + time;
 
                         if(tag_in == device.zoneTwo){
                             y[0].innerText = device.zoneTwoName;
-                            $("body").removeClass('bg-success');
-                            $("body").css('background-color', device,zoneTwoColour);
+                            $("body").removeClass('bg-dark');
+                            $("body").css('background-color', device.zoneTwoColour);
                         }
                         else {
                             y[0].innerText = device.zoneOneName;
-                            $("body").removeClass('bg-success');
-                            $("body").css('background-color', device,zoneOneColour);       
+                            $("body").removeClass('bg-dark');
+                            $("body").css('background-color', device.zoneOneColour);       
                         }
 
-                        updateInterval = clearInterval(updateInterval);
+                        
                         
                         timeout_ret =setTimeout(function(){
                             $.post('clear_update')
@@ -200,6 +198,10 @@ function hmi_update(){
                         $.post('clear_update')
                         .done(() => {console.log()})
                         .fail(() => {console.log()});
+
+                        updateInterval = setInterval(hmi_update, 500);
+
+                        console.log(res.status + ' ' + res.responseText);
 
                         Toastify({
                             text: res.responseText,
