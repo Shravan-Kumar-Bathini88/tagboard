@@ -53,6 +53,13 @@ npm start
 
 Open localhost in browser
 ```
+### Troubleshooting
+
+```
+Errors running bash files (calstation.sh and firefox.sh)
+    - clear non linux characters with sed command
+    - sed -i 's/\r$//' filename
+```
 
 ## Authors
 
