@@ -121,6 +121,7 @@ app.use('*', (req, res, next) =>{
           .insert({
             id: HMI_ID,
             name: 'HMI ' + HMI_ID,
+            modified: knex.fn.now(),
           })
           .then(() => {
             res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID};
@@ -129,6 +130,14 @@ app.use('*', (req, res, next) =>{
           .catch(console.log);
       }
       else {
+        // update the last modified time of the HMI
+        knex('hmis')
+          .update({
+            modified: knex.fn.now(),
+          })
+          .where('id', HMI_ID)
+          .catch(console.log);
+
         res.locals.device = rows[0];
         next();
       }
