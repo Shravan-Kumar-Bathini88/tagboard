@@ -190,6 +190,7 @@ function hmi_update(){
                             $.post('clear_update')
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
+                            hmi_update();
 
                             updateInterval = setInterval(hmi_update, 1000);
                         }, 3000);
@@ -200,6 +201,7 @@ function hmi_update(){
                             $.post('clear_update')
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
+                            hmi_update();
 
                             updateInterval = setInterval(hmi_update, 1000);
                         }, 3000);
