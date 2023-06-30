@@ -90,6 +90,7 @@ router.post('/tag_on', function(req, res){
           .where('code', req.body.card_no)
           .update({
             tag_in: newZone,
+            chamber: null,
             timestamp: knex.fn.now(),
           })
           .then(() => {
