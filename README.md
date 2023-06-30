@@ -28,12 +28,6 @@ Install [chocolatey](https://chocolatey.org/install)
 choco install nodejs-lts
 ```
 
-### Database
-
-```
-Describe how to setup the server here
-```
-
 ### Installing HMI
 
 ```
@@ -43,16 +37,14 @@ npm install
 ./tagboard.sh
 ```
 
+### Database
+
+* Refer to MineARC Sentinel Server documentation [Here](https://github.com/MineARC/sentinel)
+
 ### Installing Server
 
-```
-git clone https://github.com/MineARC/tagboard.git
-cd biora
-npm install
-npm start
+* Refer to MineARC Sentinel Server documentation [Here](https://github.com/MineARC/sentinel)
 
-Open localhost in browser
-```
 ### Troubleshooting
 
 ```
