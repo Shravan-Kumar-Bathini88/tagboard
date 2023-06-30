@@ -145,8 +145,8 @@ app.use('*', (req, res, next) =>{
     .catch(console.log)
 });
 
-app.use('/', indexRouter);
-app.use('/avea', aveaRouter);
+//app.use('/', indexRouter);
+app.use('/', aveaRouter);
 //app.use('/main', auth.isUser, mainRouter)
 //app.use('/users', auth.isUser, usersRouter);
 app.use('/api', api);

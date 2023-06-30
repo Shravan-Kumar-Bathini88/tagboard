@@ -1,4 +1,4 @@
-var updateInterval = setInterval(hmi_update, 500);
+var updateInterval = setInterval(hmi_update, 1000);
 var timeout_ret;
 var timout_numpad;
 var inputcodeElement;
@@ -68,7 +68,7 @@ $('#test').on('click', function(){
 //                             .done(() => {console.log()})
 //                             .fail(() => {console.log()});
 //                             inputcodeElement.val('');
-//                             updateInterval = setInterval(hmi_update, 500);
+//                             updateInterval = setInterval(hmi_update, 1000);
 //                         }, 3000);
 //                 })
 //                 .fail((res) => {
@@ -143,7 +143,7 @@ function numpadTimeout() {
         .done(() => {console.log()})
         .fail(() => {console.log()});
         // start polling for scanned card data again
-        updateInterval = setInterval(hmi_update, 500);
+        updateInterval = setInterval(hmi_update, 1000);
     }, 10000);
 }
 
@@ -173,7 +173,7 @@ function hmi_update(){
                         x[1].innerText = "Date: " + date;
                         x[2].innerText = "Time: " + time;
 
-                        if(tag_in == device.zoneTwo){
+                        if(tag_in == device.zoneOne){
                             y[0].innerText = device.zoneTwoName;
                             $("body").removeClass('bg-dark');
                             $("body").css('background-color', device.zoneTwoColour);
@@ -191,15 +191,18 @@ function hmi_update(){
                             .done(() => {console.log()})
                             .fail(() => {console.log()});
 
-                            updateInterval = setInterval(hmi_update, 500);
-                        }, 2500);
+                            updateInterval = setInterval(hmi_update, 1000);
+                        }, 3000);
                     })
                     .fail((res) => {
-                        $.post('clear_update')
-                        .done(() => {console.log()})
-                        .fail(() => {console.log()});
 
-                        updateInterval = setInterval(hmi_update, 500);
+                        timeout_ret =setTimeout(function(){
+                            $.post('clear_update')
+                            .done(() => {console.log()})
+                            .fail(() => {console.log()});
+
+                            updateInterval = setInterval(hmi_update, 1000);
+                        }, 3000);
 
                         console.log(res.status + ' ' + res.responseText);
 

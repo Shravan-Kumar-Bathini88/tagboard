@@ -51,10 +51,10 @@ router.get('/avea.php', function(req, res){
     _card_no = req.query.code;
 
     // check status of card in database
-    knex('cards')
+    database('cards')
       .select('cards.*', 'people.name')
       .join('people', 'cards.person', 'people.id')
-      .where('code', req.query.code)
+      .where('cards.code', req.query.code)
       .then((rows) => {
         if(rows.length < 1){
           console.log("Card does not exist in register");
@@ -78,7 +78,7 @@ router.get('/avea.php', function(req, res){
     var d_str = d.getFullYear()+'-'+(zeroFill(d.getMonth()+1, 2))+'-'+zeroFill(d.getDate(), 2)+' '+zeroFill(d.getHours(), 2)+':'
                 +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
     console.log(d_str);
-    res.send('<AVEA>CK='+d_str+'</AVEA>');
+    res.send('<AVEA></AVEA>');
     //res.send('<AVEA>WS=172.020.192.065IP=192.168.001.220GW=172.020.192.001</AVEA>');
     //res.send('<AVEA>EXT=5</AVEA>');
     //res.send('<AVEA>WS=172.020.192.065</AVEA>');

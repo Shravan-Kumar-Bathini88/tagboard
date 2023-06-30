@@ -67,11 +67,11 @@ router.post('/tag_on', function(req, res){
         // check if card is tagged into either of the zones for this HMI
         if(rows[0].tag_in == res.locals.device.zoneOne){
           // flip zone to the first zone - this is also the default zone
-          newZone = res.locals.device.zoneOne;
+          newZone = res.locals.device.zoneTwo;
         }
         else if(rows[0].tag_in == res.locals.device.zoneTwo){
           // flip zone to the second zone
-          newZone = res.locals.device.zoneTwo;
+          newZone = res.locals.device.zoneOne;
         }
         else{
           // not tagged into either so tag into default and flag alert
