@@ -1,4 +1,4 @@
-var updateInterval = setInterval(hmi_update, 1000);
+hmi_update();
 var timeout_ret;
 var timout_numpad;
 var inputcodeElement;
@@ -149,6 +149,7 @@ function numpadTimeout() {
 
 // function to poll for scanned card data
 function hmi_update(){
+    // grab scanned card data
     $.get('/hmi-update')
         .then((result) => {
             name = result.hmi.name;
@@ -156,23 +157,24 @@ function hmi_update(){
             time = result.hmi.time;
             tag_in  = result.hmi.tag_in;
             is_update = result.hmi.is_update;
-            card_no = result.hmi.card_no;
-
+            card_no = result.hmi.card_no;   
+            // also grab HMI config
             device = result.device;
         })
         .then(() =>{
             var x = document.getElementsByClassName("details");
             var y = document.getElementsByClassName("alert");
-            if(is_update == 1){
-                updateInterval = clearInterval(updateInterval);
 
+            // if a card has been scanned then post a tag on
+            if(is_update == 1){
                 $.post('/hmi-update/tag_on', {card_no: card_no})
                     .done(() => {
-                        
+                        // on a success display info on screen
                         x[0].innerText = "Name: " + name;
                         x[1].innerText = "Date: " + date;
                         x[2].innerText = "Time: " + time;
 
+                        // info shown dependent on the config of the device
                         if(tag_in == device.zoneOne){
                             y[0].innerText = device.zoneTwoName;
                             $("body").removeClass('bg-dark');
@@ -184,36 +186,30 @@ function hmi_update(){
                             $("body").css('background-color', device.zoneOneColour);       
                         }
 
-                        
-                        
+                        // clear out scanned card data then call hmi_update again
                         timeout_ret =setTimeout(function(){
                             $.post('clear_update')
-                            .done(() => {console.log()})
-                            .fail(() => {console.log()});
-                            hmi_update();
-
-                            updateInterval = setInterval(hmi_update, 1000);
-                        }, 3000);
+                            .done(() => {console.log(); hmi_update();})
+                            .fail(() => {console.log(); hmi_update();});
+                        }, 2500);
                     })
                     .fail((res) => {
-
-                        timeout_ret =setTimeout(function(){
-                            $.post('clear_update')
-                            .done(() => {console.log()})
-                            .fail(() => {console.log()});
-                            hmi_update();
-
-                            updateInterval = setInterval(hmi_update, 1000);
-                        }, 3000);
-
                         console.log(res.status + ' ' + res.responseText);
 
+                        // on a fail display error message
                         Toastify({
                             text: res.responseText,
                             duration: 3000,
                             backgroundColor: "red",
                             position: "center",
                         }).showToast();
+
+                        // clear out scanned card data then call hmi_update again
+                        timeout_ret =setTimeout(function(){
+                            $.post('clear_update')
+                            .done(() => {console.log(); hmi_update();})
+                            .fail(() => {console.log(); hmi_update();});
+                        }, 2500);
                     });
             }
             else{
@@ -224,6 +220,25 @@ function hmi_update(){
                 x[2].innerText = "\nREADY";
                 y[0].innerText = 'Please tap card to tag in/out';
                 $("body").addClass('bg-dark');   
+
+                // call hmi_update again after 3 seconds
+                timeout_ret =setTimeout(function(){
+                    hmi_update();
+                }, 2500);
             }
         })
+        .catch(() => {
+            // display error message and reset numpad timer
+            Toastify({
+                text: "Error Accessing Database",
+                duration: 3000,
+                backgroundColor: "red",
+                position: "center",
+            }).showToast();
+
+            // call hmi_update again after 3 seconds
+            timeout_ret =setTimeout(function(){
+                hmi_update();
+            }, 2500);
+        });
 }
