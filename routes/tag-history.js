@@ -11,7 +11,7 @@ router.get('/', function(req, res, next) { res.json({details : res.locals.detail
 
 router.get('/view', function(req, res, next){ 
 
-  knex('register')
+  knex('tag_oz_minerals.register')
     .select('name')
     .orderBy('name')
     .then((rows) => {
@@ -29,7 +29,7 @@ router.post('/getEmployeeName', function(req, res){
 router.get('/employee-history', function(req, res, next){
   console.log(name);
 
-  knex('tag_history')
+  knex('tag_oz_minerals.tag_history')
     .where('name', name)
     .select('*')
     .orderBy('time', 'desc')

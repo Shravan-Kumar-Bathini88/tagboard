@@ -15,7 +15,7 @@ router.get('/avea.html', function(req, res){
     var rec_no = req.query.recno;
     var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
     
-    knex('cards')
+    database('tag_oz_minerals.cards')
       .select('tag_in')
       .where('code', req.query.code)
       .then((rows) => {
@@ -51,9 +51,9 @@ router.get('/avea.php', function(req, res){
     _card_no = req.query.code;
 
     // check status of card in database
-    database('cards')
+    database('tag_oz_minerals.cards')
       .select('cards.*', 'people.name')
-      .join('people', 'cards.person', 'people.id')
+      .join('tag_oz_minerals.people', 'cards.person', 'people.id')
       .where('cards.code', req.query.code)
       .then((rows) => {
         if(rows.length < 1){

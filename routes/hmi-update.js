@@ -42,14 +42,14 @@ router.post('/clear_update', function(req, res){
 
 // tag card on - changing zone instead of tag on/off
 router.post('/tag_on', function(req, res){
-  knex('cards as c')
+  knex('tag_oz_minerals.cards as c')
     .select([
       'c.tag_in as tag_in', 
       'p.name as name', 
       'z.name as zone_name'
     ])
-    .leftJoin('people as p', 'c.person', 'p.id')
-    .leftJoin('zones as z', 'c.tag_in', 'z.id')
+    .leftJoin('tag_oz_minerals.people as p', 'c.person', 'p.id')
+    .leftJoin('tag_oz_minerals.zones as z', 'c.tag_in', 'z.id')
     .where('c.code', req.body.card_no)
     .then((rows) => {
 
@@ -77,7 +77,7 @@ router.post('/tag_on', function(req, res){
           // not tagged into either so tag into default and flag alert
           newZone = res.locals.device.zoneOne;
 
-          knex('alerts')
+          knex('tag_oz_minerals.alerts')
             .insert({ state: 0, code: 'TAG', label: rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
             .then(() => {
               console.log('Alert added');
@@ -86,7 +86,7 @@ router.post('/tag_on', function(req, res){
         }
 
         // update card with new zone
-        knex('cards')
+        knex('tag_oz_minerals.cards')
           .where('code', req.body.card_no)
           .update({
             tag_in: newZone,
@@ -95,7 +95,7 @@ router.post('/tag_on', function(req, res){
           })
           .then(() => {
             // update card history
-            knex('card_history')
+            knex('tag_oz_minerals.card_history')
               .insert({
                 name: rows[0].name,
                 tag_status: newZone,

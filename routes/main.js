@@ -16,8 +16,8 @@ var _card_no = -1;
 /* GET home page. */
 router.get('/', function(req, res, next) {
 
-  knex('register')
-    .innerJoin('card_manager', 'register.reader_id', 'card_manager.reader_id')
+  knex('tag_oz_minerals.register')
+    .innerJoin('tag_oz_minerals.card_manager', 'register.reader_id', 'card_manager.reader_id')
     .select('card_manager.name', 'register.reader_id', 'register.zone', 'register.date', 'register.time')
     .orderBy('time', 'desc')
     .then((rows) => {
@@ -34,7 +34,7 @@ router.post('/submit', function(req,res){
 
 router.post('/update-database', function(req, res){
 
-  knex('register')
+  knex('tag_oz_minerals.register')
     .where('reader_id', req.body.card_no)
     .update('is_update', 0)
     .then(() => {

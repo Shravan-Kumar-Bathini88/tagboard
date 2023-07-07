@@ -38,7 +38,7 @@ router.post('/save-data', function(req, res){
   if(req.body.is_exist == 'true'){
     console.log("Already Existing user");
 
-    knex('card_manager')
+    knex('tag_oz_minerals.card_manager')
       .where('reader_id', card_no)
       .update({
         name: name,
@@ -46,7 +46,7 @@ router.post('/save-data', function(req, res){
       })
       .catch(console.log);
 
-    knex('register')
+    knex('tag_oz_minerals.register')
       .where('reader_id', card_no)
       .update({
         cmd: 'REC',
@@ -66,7 +66,7 @@ router.post('/save-data', function(req, res){
   else{
     console.log("Non Existing user");
 
-    knex('card_manager')
+    knex('tag_oz_minerals.card_manager')
       .insert({
         name: name,
         reader_id: card_no,
@@ -74,7 +74,7 @@ router.post('/save-data', function(req, res){
       })
       .catch(console.log);
 
-    knex('register')
+    knex('tag_oz_minerals.register')
       .insert({
         cmd: 'REC',
         name: name,
@@ -99,7 +99,7 @@ router.post('/card-number', function(req, res){
   card_details.card_no = req.body.card_no;
   console.log(card_details.card_no)
 
-  knex('register')
+  knex('tag_oz_minerals.register')
     .where('reader_id', req.body.card_no)
     .select('*')
     .then((rows) => {
@@ -122,7 +122,7 @@ router.post('/change-zone', function(req, res){
   card_details.card_no = req.body.card_no;
   console.log(card_details.card_no)
 
-  knex('register')
+  knex('tag_oz_minerals.register')
     .where('reader_id', card_details.card_no)
     .update({
       zone: req.body.zone,

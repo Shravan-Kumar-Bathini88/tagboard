@@ -38,8 +38,8 @@ try{
     }
     else {
       // grab the HMI ID from the text file
-      console.log("HMI ID: " + contents);
-      HMI_ID = contents;
+      console.log("HMI ID: " + contents.toString());
+      HMI_ID = contents.toString();
     }
   });
 } catch (err) {
@@ -102,7 +102,7 @@ app.use('*', (req, res, next) =>{
 
 app.use('*', (req, res, next) =>{
   // grab the current device details from the database
-  knex('hmis')
+  knex('tag_oz_minerals.hmis')
     .select([
       'hmis.*',
       'z1.name as zoneOneName',
@@ -110,14 +110,13 @@ app.use('*', (req, res, next) =>{
       'z1.colour as zoneOneColour',
       'z2.colour as zoneTwoColour',
     ]) 
-    .leftJoin('zones as z1', 'hmis.zoneOne', 'z1.id')
-    .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
-    .where('hmis.id', HMI_ID)
+    .leftJoin('tag_oz_minerals.zones as z1', 'hmis.zoneOne', 'z1.id')
+    .leftJoin('tag_oz_minerals.zones as z2', 'hmis.zoneTwo', 'z2.id')
+    .where('tag_oz_minerals.hmis.id', HMI_ID)
     .then((rows) => {
-
       if(rows.length === 0){
         // if the HMI ID doesn't exist in the database, create it
-        knex('hmis')
+        knex('tag_oz_minerals.hmis')
           .insert({
             id: HMI_ID,
             name: 'HMI ' + HMI_ID,
@@ -131,7 +130,7 @@ app.use('*', (req, res, next) =>{
       }
       else {
         // update the last modified time of the HMI
-        knex('hmis')
+        knex('tag_oz_minerals.hmis')
           .update({
             modified: knex.fn.now(),
           })
