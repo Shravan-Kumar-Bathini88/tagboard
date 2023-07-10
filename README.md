@@ -37,6 +37,13 @@ npm install
 ./tagboard.sh
 ```
 
+### Commissioning
+
+```
+Flash SD card with image located in repository releases
+Ensure tagboard launches on boot - add crontab job to launch tagboard.sh on boot
+```
+
 ### Database
 
 * Refer to MineARC Sentinel Server documentation [Here](https://github.com/MineARC/sentinel)

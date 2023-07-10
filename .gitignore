@@ -1,3 +1,7 @@
+
+# ignore generated id files
+hmi_id.txt
+
 # Logs
 logs
 *.log
