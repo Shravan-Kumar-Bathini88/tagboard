@@ -109,6 +109,8 @@ app.use('*', (req, res, next) =>{
       'z2.name as zoneTwoName',
       'z1.colour as zoneOneColour',
       'z2.colour as zoneTwoColour',
+      'z1.size as zoneOneSize',
+      'z2.size as zoneTwoSize',
     ]) 
     .leftJoin('tag_oz_minerals.zones as z1', 'hmis.zoneOne', 'z1.id')
     .leftJoin('tag_oz_minerals.zones as z2', 'hmis.zoneTwo', 'z2.id')
@@ -142,6 +144,44 @@ app.use('*', (req, res, next) =>{
       }
     })
     .catch(console.log)
+});
+
+  // calculate number of people currently in the HMI zones
+app.use('*', (req, res, next) => {
+  var oneCount = 0;
+  var twoCount = 0;
+
+  knex('tag_oz_minerals.cards')
+    .select([
+      'cards.tag_in',
+    ])
+    .then((rows) => {
+      for(var i = 0; i < rows.length; i++){
+        if(rows[i].tag_in === res.locals.device.zoneOne){
+          oneCount++;
+        }
+        else if(rows[i].tag_in === res.locals.device.zoneTwo){
+          twoCount++;
+        }
+      }
+
+      if(oneCount > res.locals.device.zoneOneSize){
+        res.locals.device.zoneOneFull = true;
+      }
+      else {
+        res.locals.device.zoneOneFull = false;
+      }
+
+      if(twoCount > res.locals.device.zoneTwoSize){
+        res.locals.device.zoneTwoFull = true;
+      }
+      else {
+        res.locals.device.zoneTwoFull = false;
+      }
+
+      next();
+    })
+    .catch(console.log);
 });
 
 //app.use('/', indexRouter);

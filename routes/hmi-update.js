@@ -52,6 +52,7 @@ router.post('/tag_on', function(req, res){
     .leftJoin('tag_oz_minerals.zones as z', 'c.tag_in', 'z.id')
     .where('c.code', req.body.card_no)
     .then((rows) => {
+      var skipped = false;
 
       if(rows.length === 0){
         // card not found
@@ -75,37 +76,45 @@ router.post('/tag_on', function(req, res){
         }
         else{
           // not tagged into either so tag into default and flag alert
+          skipped = true;
           newZone = res.locals.device.zoneOne;
-
-          knex('tag_oz_minerals.alerts')
-            .insert({ state: 0, code: 'TAG', label: rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
-            .then(() => {
-              console.log('Alert added');
-            }
-          );
         }
 
-        // update card with new zone
-        knex('tag_oz_minerals.cards')
-          .where('code', req.body.card_no)
-          .update({
-            tag_in: newZone,
-            chamber: null,
-            timestamp: knex.fn.now(),
-          })
-          .then(() => {
-            // update card history
-            knex('tag_oz_minerals.card_history')
-              .insert({
-                name: rows[0].name,
-                tag_status: newZone,
-                time: knex.fn.now(),
-              })
+        //check if newzone is full
+        if( (newZone == res.locals.device.zoneOne && res.locals.device.zoneOneFull) || (newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) ) {
+          // zone one is full
+          res.status(401).send('Zone ' + newZone + ' is full');
+        }
+        else {
+          if(skipped) {
+            knex('tag_oz_minerals.alerts')
+              .insert({ state: 0, code: 'TAG', label: rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
               .then(() => {
-                res.sendStatus(200);
-              })
-          });
+                console.log('Alert added');
+              });
+          }
 
+          // update card with new zone
+          knex('tag_oz_minerals.cards')
+            .where('code', req.body.card_no)
+            .update({
+              tag_in: newZone,
+              chamber: null,
+              timestamp: knex.fn.now(),
+            })
+            .then(() => {
+              // update card history
+              knex('tag_oz_minerals.card_history')
+                .insert({
+                  name: rows[0].name,
+                  tag_status: newZone,
+                  time: knex.fn.now(),
+                })
+                .then(() => {
+                  res.sendStatus(200);
+                })
+            });
+        }
       }
     })
     .catch(console.log);
