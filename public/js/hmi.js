@@ -202,6 +202,11 @@ function hmi_update(){
                             duration: 3000,
                             backgroundColor: "red",
                             position: "center",
+                            style: { 
+                                padding: "40px",
+                                fontSize: "40px",
+                                textAlign: "center",
+                            },
                         }).showToast();
 
                         // clear out scanned card data then call hmi_update again

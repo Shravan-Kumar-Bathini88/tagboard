@@ -22,6 +22,7 @@ router.post('/update', function(req, res){
   hmi.name = 'Brad Thorp';
   hmi.date = '16/03/2023';
   hmi.time = '09:31:52';
+  hmi.tag_in = 15;
   hmi.card_no = 2222222;
   hmi.is_update = 1;
   
@@ -81,9 +82,13 @@ router.post('/tag_on', function(req, res){
         }
 
         //check if newzone is full
-        if( (newZone == res.locals.device.zoneOne && res.locals.device.zoneOneFull) || (newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) ) {
+        if(newZone == res.locals.device.zoneOne && res.locals.device.zoneOneFull) {
           // zone one is full
-          res.status(401).send('Zone ' + newZone + ' is full');
+          res.status(401).send('Cannot Tag on to Zone\n   ' + res.locals.device.zoneOneName + ' is full');
+        }
+        else if(newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) {
+          // zone two is full
+          res.status(401).send('Cannot Tag on to Zone\n   ' + res.locals.device.zoneTwoName + ' is full');
         }
         else {
           if(skipped) {

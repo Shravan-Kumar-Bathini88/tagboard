@@ -155,6 +155,7 @@ app.use('*', (req, res, next) => {
     .select([
       'cards.tag_in',
     ])
+    .innerJoin('tag_oz_minerals.people', 'cards.person', 'people.id')
     .then((rows) => {
       for(var i = 0; i < rows.length; i++){
         if(rows[i].tag_in === res.locals.device.zoneOne){
@@ -165,14 +166,14 @@ app.use('*', (req, res, next) => {
         }
       }
 
-      if(oneCount > res.locals.device.zoneOneSize){
+      if(oneCount >= res.locals.device.zoneOneSize){
         res.locals.device.zoneOneFull = true;
       }
       else {
         res.locals.device.zoneOneFull = false;
       }
 
-      if(twoCount > res.locals.device.zoneTwoSize){
+      if(twoCount >= res.locals.device.zoneTwoSize){
         res.locals.device.zoneTwoFull = true;
       }
       else {
