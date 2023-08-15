@@ -100,6 +100,11 @@ app.use('*', (req, res, next) =>{
   next();
 });
 
+app.use('*', (req, res, next) => {
+  res.locals.hmi_id = HMI_ID;
+  next();
+});
+
 app.use('*', (req, res, next) =>{
   // grab the current device details from the database
   knex('tag_oz_minerals.hmis')
