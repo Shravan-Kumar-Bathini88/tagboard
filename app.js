@@ -171,14 +171,14 @@ app.use('*', (req, res, next) => {
         }
       }
 
-      if(oneCount >= res.locals.device.zoneOneSize && res.locals.device.zoneOneSize !== 0){
+      if(oneCount >= res.locals.device.zoneOneSize && res.locals.device.zoneOneSize !== -1){
         res.locals.device.zoneOneFull = true;
       }
       else {
         res.locals.device.zoneOneFull = false;
       }
 
-      if(twoCount >= res.locals.device.zoneTwoSize && res.locals.device.zoneTwoSize !== 0){
+      if(twoCount >= res.locals.device.zoneTwoSize && res.locals.device.zoneTwoSize !== -1){
         res.locals.device.zoneTwoFull = true;
       }
       else {
