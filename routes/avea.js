@@ -37,27 +37,49 @@ router.get('/avea.html', function(req, res){
 router.get('/avea.php', function(req, res){
   is_exist = false;
   
+  console.log(req.query);
+  
   // Configure current time string
   let now = new Date();
   let date = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
   var time = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
 
   // if message is a read card then check if card exists in database
-  if(req.query.cmd == 'REC'){
+  if(req.query.cmd == 'CO'){
     // format card number
-    var rec_no = req.query.recno;
-    var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
+    //var rec_no = req.query.recno;
+    var avea_cmd = '<AVEA>BEEP=1</AVEA>';
     
-    _card_no = req.query.code;
+    _card_no = req.query.uid;
 
     // check status of card in database
     database('tag_oz_minerals.cards')
       .select('cards.*', 'people.name')
       .join('tag_oz_minerals.people', 'cards.person', 'people.id')
-      .where('cards.code', req.query.code)
+      .where('cards.code', req.query.uid)
       .then((rows) => {
         if(rows.length < 1){
           console.log("Card does not exist in register");
+
+          // update new card table to allow easy registration of card
+          database('dbo.newCard')
+            .select('*')
+            .where({ id: 1 })
+            .then(results => {
+              if(results.length == 0) {
+                database('dbo.newCard')
+                .insert({ id: 1, code: req.query.uid, hmi: res.locals.device.name })
+                .catch(console.log);
+              }
+              else {
+                database('dbo.newCard')
+                .update({ code: req.query.uid, hmi: res.locals.device.name })
+                .where({ id: 1 })
+                .catch(console.log);
+              }
+            })
+            .catch(console.log);
+
         }
         else{
           // if exists then set data to current scanned data
@@ -65,7 +87,7 @@ router.get('/avea.php', function(req, res){
           hmi.date = date;
           hmi.time = time;
           hmi.tag_in = rows[0].tag_in;
-          hmi.card_no = req.query.code;
+          hmi.card_no = req.query.uid;
           hmi.is_update = 1;
         }
       })
