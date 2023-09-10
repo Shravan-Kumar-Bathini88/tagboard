@@ -36,7 +36,7 @@ router.get('/avea.html', function(req, res){
   // check php message from avea card reader
 router.get('/avea.php', function(req, res){
   is_exist = false;
-  
+
   console.log(req.query);
   
   // Configure current time string
@@ -48,7 +48,7 @@ router.get('/avea.php', function(req, res){
   if(req.query.cmd == 'CO'){
     // format card number
     //var rec_no = req.query.recno;
-    var avea_cmd = '<AVEA>BEEP=1</AVEA>';
+    var avea_cmd = '<html><body><AVEA>BEEP=1</AVEA></body></html>';
     
     _card_no = req.query.uid;
 
@@ -100,7 +100,7 @@ router.get('/avea.php', function(req, res){
     var d_str = d.getFullYear()+'-'+(zeroFill(d.getMonth()+1, 2))+'-'+zeroFill(d.getDate(), 2)+' '+zeroFill(d.getHours(), 2)+':'
                 +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
     console.log(d_str);
-    res.send('<AVEA></AVEA>');
+    res.send('<html><body><AVEA>MKEY=AD3F7D3F7D3F7MREAD=A04MAUTH=1</AVEA></body></html>');
     //res.send('<AVEA>WS=172.020.192.065IP=192.168.001.220GW=172.020.192.001</AVEA>');
     //res.send('<AVEA>EXT=5</AVEA>');
     //res.send('<AVEA>WS=172.020.192.065</AVEA>');
