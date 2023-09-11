@@ -55,7 +55,7 @@ Ensure tagboard launches on boot - add crontab job to launch tagboard.sh on boot
 ### Troubleshooting
 
 ```
-Errors running bash files (calstation.sh and firefox.sh)
+Errors running bash files (tagboard.sh and firefox.sh)
     - clear non linux characters with sed command
     - sed -i 's/\r$//' filename
 ```
