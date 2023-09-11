@@ -19,11 +19,11 @@ router.get('/preview', function(req, res, next) {
 
 // TEST FUNCTION TO UPDATE HMI
 router.post('/update', function(req, res){
-  hmi.name = 'Brad Thorp';
+  hmi.name = 'Brian';
   hmi.date = '16/03/2023';
   hmi.time = '09:31:52';
   hmi.tag_in = 15;
-  hmi.card_no = 2222222;
+  hmi.card_no = 'D49A6501';
   hmi.is_update = 1;
   
   res.sendStatus(200);
@@ -84,11 +84,11 @@ router.post('/tag_on', function(req, res){
         //check if newzone is full
         if(newZone == res.locals.device.zoneOne && res.locals.device.zoneOneFull) {
           // zone one is full
-          res.status(401).send('Cannot Tag on to Zone\n   ' + res.locals.device.zoneOneName + ' is full');
+          res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
         }
         else if(newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) {
           // zone two is full
-          res.status(401).send('Cannot Tag on to Zone\n   ' + res.locals.device.zoneTwoName + ' is full');
+          res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneTwoName + ' Is At Capacity');
         }
         else {
           if(skipped) {
