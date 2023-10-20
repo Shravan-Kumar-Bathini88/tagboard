@@ -4,7 +4,6 @@ var session = require('express-session');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
-//var sassMiddleware = require('node-sass-middleware');
 var bodyParser = require('body-parser');
 var passport = require('passport');
 var fs = require('fs');
@@ -80,12 +79,6 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser(sessionOptions.secret));
-// app.use(sassMiddleware({
-//   src: path.join(__dirname, 'public'),
-//   dest: path.join(__dirname, 'public'),
-//   indentedSyntax: true, // true = .sass and false = .scss
-//   sourceMap: true
-// }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
@@ -192,12 +185,8 @@ app.use('*', (req, res, next) => {
 //app.use('/', indexRouter);
 app.use('/', aveaRouter);
 app.use('/splash', splashScreen);
-//app.use('/main', auth.isUser, mainRouter)
-//app.use('/users', auth.isUser, usersRouter);
 app.use('/api', api);
-//app.use('/add-user', auth.isUser, addUser);
 app.use('/hmi-update', hmi_update);
-//app.use('/tag-history', auth.isUser, tag_history);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
