@@ -11,11 +11,10 @@ var fs = require('fs');
 
 var indexRouter = require('./routes/index');
 var aveaRouter  = require('./routes/avea');
-//var usersRouter = require('./routes/users');
 var api         = require('./routes/api');
-//var addUser     = require('./routes/add-user');
 var hmi_update  = require('./routes/hmi-update');
-//var tag_history = require('./routes/tag-history');
+var splashScreen = require('./routes/splash');
+
 var card_details  = require('./public/js/global').card_details;
 
 // generate an id for the HMI or grab one from included text file
@@ -107,7 +106,7 @@ app.use('*', (req, res, next) => {
 
 app.use('*', (req, res, next) =>{
   // grab the current device details from the database
-  knex('tag_oz_minerals.hmis')
+  knex('hmis')
     .select([
       'hmis.*',
       'z1.name as zoneOneName',
@@ -117,13 +116,13 @@ app.use('*', (req, res, next) =>{
       'z1.size as zoneOneSize',
       'z2.size as zoneTwoSize',
     ]) 
-    .leftJoin('tag_oz_minerals.zones as z1', 'hmis.zoneOne', 'z1.id')
-    .leftJoin('tag_oz_minerals.zones as z2', 'hmis.zoneTwo', 'z2.id')
-    .where('tag_oz_minerals.hmis.id', HMI_ID)
+    .leftJoin('zones as z1', 'hmis.zoneOne', 'z1.id')
+    .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
+    .where('hmis.id', HMI_ID)
     .then((rows) => {
       if(rows.length === 0){
         // if the HMI ID doesn't exist in the database, create it
-        knex('tag_oz_minerals.hmis')
+        knex('hmis')
           .insert({
             id: HMI_ID,
             name: 'HMI ' + HMI_ID,
@@ -137,7 +136,7 @@ app.use('*', (req, res, next) =>{
       }
       else {
         // update the last modified time of the HMI
-        knex('tag_oz_minerals.hmis')
+        knex('hmis')
           .update({
             modified: knex.fn.now(),
           })
@@ -156,11 +155,11 @@ app.use('*', (req, res, next) => {
   var oneCount = 0;
   var twoCount = 0;
 
-  knex('tag_oz_minerals.cards')
+  knex('cards')
     .select([
       'cards.tag_in',
     ])
-    .innerJoin('tag_oz_minerals.people', 'cards.person', 'people.id')
+    .innerJoin('people', 'cards.person', 'people.id')
     .then((rows) => {
       for(var i = 0; i < rows.length; i++){
         if(rows[i].tag_in === res.locals.device.zoneOne){
@@ -192,6 +191,7 @@ app.use('*', (req, res, next) => {
 
 //app.use('/', indexRouter);
 app.use('/', aveaRouter);
+app.use('/splash', splashScreen);
 //app.use('/main', auth.isUser, mainRouter)
 //app.use('/users', auth.isUser, usersRouter);
 app.use('/api', api);

@@ -15,8 +15,8 @@ router.get('/avea.html', function(req, res){
     var rec_no = req.query.recno;
     var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
     
-    database('tag_oz_minerals.cards')
-      .select('tag_in')
+    database('cards')
+      .select('zone')
       .where('code', req.query.code)
       .then((rows) => {
         if(rows.length < 1){
@@ -53,26 +53,26 @@ router.get('/avea.php', function(req, res){
     _card_no = req.query.uid;
 
     // check status of card in database
-    database('tag_oz_minerals.cards')
+    database('cards')
       .select('cards.*', 'people.name')
-      .join('tag_oz_minerals.people', 'cards.person', 'people.id')
+      .join('people', 'cards.person', 'people.id')
       .where('cards.code', req.query.uid)
       .then((rows) => {
         if(rows.length < 1){
           console.log("Card does not exist in register");
 
           // update new card table to allow easy registration of card
-          database('dbo.newCard')
+          database('new_card')
             .select('*')
             .where({ id: 1 })
             .then(results => {
               if(results.length == 0) {
-                database('dbo.newCard')
+                database('new_card')
                 .insert({ id: 1, code: req.query.uid, hmi: res.locals.device.name })
                 .catch(console.log);
               }
               else {
-                database('dbo.newCard')
+                database('new_card')
                 .update({ code: req.query.uid, hmi: res.locals.device.name })
                 .where({ id: 1 })
                 .catch(console.log);

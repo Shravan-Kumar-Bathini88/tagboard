@@ -43,14 +43,14 @@ router.post('/clear_update', function(req, res){
 
 // tag card on - changing zone instead of tag on/off
 router.post('/tag_on', function(req, res){
-  knex('tag_oz_minerals.cards as c')
+  knex('cards as c')
     .select([
-      'c.tag_in as tag_in', 
+      'c.zone as tag_in', 
       'p.name as name', 
       'z.name as zone_name'
     ])
-    .leftJoin('tag_oz_minerals.people as p', 'c.person', 'p.id')
-    .leftJoin('tag_oz_minerals.zones as z', 'c.tag_in', 'z.id')
+    .leftJoin('people as p', 'c.person', 'p.id')
+    .leftJoin('zones as z', 'c.zone', 'z.id')
     .where('c.code', req.body.card_no)
     .then((rows) => {
       var skipped = false;
@@ -92,27 +92,28 @@ router.post('/tag_on', function(req, res){
         }
         else {
           if(skipped) {
-            knex('tag_oz_minerals.alerts')
-              .insert({ state: 0, code: 'TAG', label: rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
+            knex('alerts')
+              .insert({ state: 0, code: 'TAG' + rows[0].name, label: 'TAG:' + rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
               .then(() => {
                 console.log('Alert added');
               });
           }
 
           // update card with new zone
-          knex('tag_oz_minerals.cards')
+          knex('cards')
             .where('code', req.body.card_no)
             .update({
-              tag_in: newZone,
+              zone: newZone,
               chamber: null,
               timestamp: knex.fn.now(),
             })
             .then(() => {
               // update card history
-              knex('tag_oz_minerals.card_history')
+              knex('card_history')
                 .insert({
                   name: rows[0].name,
-                  tag_status: newZone,
+                  zone: newZone,
+                  device_code: null,
                   time: knex.fn.now(),
                 })
                 .then(() => {

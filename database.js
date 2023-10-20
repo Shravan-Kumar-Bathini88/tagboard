@@ -1,12 +1,3 @@
-const knex = require('knex')({
-    client: 'mssql',
-    connection: {
-        host: '10.40.243.66',
-        port: 1433,
-        user: 'sa',
-        password: 'Guardian1',
-        database: 'sentinel',
-    }
-});
+const knex = require('knex')({client: 'sqlite3', connection: {filename: 'sentinel.db'}, useNullAsDefault: true});
 
 module.exports = knex;
