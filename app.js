@@ -150,7 +150,7 @@ app.use('*', (req, res, next) => {
 
   knex('cards')
     .select([
-      'cards.tag_in',
+      'cards.zone',
     ])
     .innerJoin('people', 'cards.person', 'people.id')
     .then((rows) => {
@@ -180,6 +180,45 @@ app.use('*', (req, res, next) => {
       next();
     })
     .catch(console.log);
+});
+
+// grab register data for splashscreens
+app.use('', (req, res, next) => {
+  knex('cards AS c')
+  .select([
+    'c.code AS code',
+    'c.zone AS tag_zone',
+    'p.id AS person',
+    'p.name AS name',
+    'p.job AS job',
+    'ch.id AS chamber',
+    'ch.name AS chamber_name',
+    'ch.zone AS zone',
+  ])
+  .where('c.zone', res.locals.device.zoneOne)
+  .innerJoin('people AS p', 'c.person', 'p.id')
+  .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
+  .then(results => {
+    res.locals.register = results;
+    next();
+  })
+  .catch(console.log);
+});
+
+// grab chambers list for splashscreens
+app.use('', (req, res, next) => {
+  knex('chambers')
+  .select([
+    'chambers.id AS id',
+    'chambers.name AS name',
+    'chambers.zone AS zone',
+  ])
+  .where('chambers.zone', res.locals.device.zoneOne)
+  .then(results => {
+    res.locals.chambers = results;
+    next();
+  })
+  .catch(console.log);
 });
 
 //app.use('/', indexRouter);
