@@ -9,13 +9,11 @@ block content
   .row.mt-1.mx-5
     .col#dash
       .card.mb-2
-        .card-header.bg-success.py-0.pl-0(id ='zoneCollapse'+device.zoneOne type='button' data-zone=device.zoneOne data-toggle="collapse" data-target="#collapseZone"+device.zoneOne aria-expanded="true" aria-controls="collapseZone"+device.zoneOne)
+        .card-header.bg-success.py-0.pl-0(id ='zoneCollapse'+device.zoneOne type='button' data-zone=device.zoneOne)
           h3.card-title.text-white.mr-auto.my-auto(style='background-color: '+device.zoneOneColour+';' )= device.zoneOneName
           if(device.zoneOneSize >= 0)
             h5.text-white.bold.mr-5= "Capacity: " + zoneCounts.one + '/' + device.zoneOneSize
-          i.h3.text-white.fas.fa-angle-down.float-right.my-auto
-          i.h3.text-white.fas.fa-angle-up.float-right.my-auto
-        div.collapse.collapse-zone.show(id = "collapseZone"+device.zoneOne)
+        div(id = "collapseZone"+device.zoneOne)
           .card-body
             div.card-text
               div.node
