@@ -143,51 +143,13 @@ app.use('*', (req, res, next) =>{
     .catch(console.log)
 });
 
-  // calculate number of people currently in the HMI zones
-app.use('*', (req, res, next) => {
-  var oneCount = 0;
-  var twoCount = 0;
-
-  knex('cards')
-    .select([
-      'cards.zone',
-    ])
-    .innerJoin('people', 'cards.person', 'people.id')
-    .then((rows) => {
-      for(var i = 0; i < rows.length; i++){
-        if(rows[i].tag_in === res.locals.device.zoneOne){
-          oneCount++;
-        }
-        else if(rows[i].tag_in === res.locals.device.zoneTwo){
-          twoCount++;
-        }
-      }
-
-      if(oneCount >= res.locals.device.zoneOneSize && res.locals.device.zoneOneSize !== -1){
-        res.locals.device.zoneOneFull = true;
-      }
-      else {
-        res.locals.device.zoneOneFull = false;
-      }
-
-      if(twoCount >= res.locals.device.zoneTwoSize && res.locals.device.zoneTwoSize !== -1){
-        res.locals.device.zoneTwoFull = true;
-      }
-      else {
-        res.locals.device.zoneTwoFull = false;
-      }
-
-      next();
-    })
-    .catch(console.log);
-});
-
 // grab register data for splashscreens
 app.use('', (req, res, next) => {
   knex('cards AS c')
   .select([
     'c.code AS code',
     'c.zone AS tag_zone',
+    'c.timestamp AS timestamp',
     'p.id AS person',
     'p.name AS name',
     'p.job AS job',
@@ -199,8 +161,29 @@ app.use('', (req, res, next) => {
   .innerJoin('people AS p', 'c.person', 'p.id')
   .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
   .then(results => {
-    res.locals.register = results;
-    next();
+    res.locals.registerOne = results;
+
+    knex('cards AS c')
+      .select([
+        'c.code AS code',
+        'c.zone AS tag_zone',
+        'c.timestamp AS timestamp',
+        'p.id AS person',
+        'p.name AS name',
+        'p.job AS job',
+        'ch.id AS chamber',
+        'ch.name AS chamber_name',
+        'ch.zone AS zone',
+      ])
+      .where('c.zone', res.locals.device.zoneTwo)
+      .innerJoin('people AS p', 'c.person', 'p.id')
+      .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
+      .then(results => {
+        res.locals.registerTwo = results;
+        next();
+      })
+      .catch(console.log);
+
   })
   .catch(console.log);
 });
@@ -219,6 +202,18 @@ app.use('', (req, res, next) => {
     next();
   })
   .catch(console.log);
+});
+
+// calculate number of people currently in the HMI zones
+app.use('*', (req, res, next) => {
+  var zoneCounts = {};
+
+  zoneCounts.one = res.locals.registerOne.length;
+  zoneCounts.two = res.locals.registerTwo.length;
+
+  res.locals.zoneCounts = zoneCounts;
+
+  next();
 });
 
 //app.use('/', indexRouter);

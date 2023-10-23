@@ -82,7 +82,7 @@ router.post('/tag_on', function(req, res){
         }
 
         //check if newzone is full
-        if(newZone == res.locals.device.zoneOne && res.locals.device.zoneOneFull) {
+        if(newZone == res.locals.device.zoneOne && res.locals.zoneCounts.one >= res.locals.device.zoneOneSize) {
           // zone one is full
           res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
         }
