@@ -1,19 +1,9 @@
 var express = require('express');
 var router = express.Router();
-
-var hmi = require('../public/js/global').hmi;
-var card_details = require('../public/js/global').card_details;
 var knex = require('../database');
 
-const HOME_NODE = 2;
-
-// grab scanned card data
-router.get('/', function(req, res, next) { 
-    res.json({hmi: hmi, device: res.locals.device});
-});
-
 // display hmi screen
-router.get('/preview', function(req, res, next) {
+router.get('/', function(req, res, next) {
     res.render('hmi');
 });
 
@@ -43,6 +33,17 @@ router.post('/clear_update', function(req, res){
 
 // tag card on - changing zone instead of tag on/off
 router.post('/tag_on', function(req, res){
+
+
+  // updates to tagging system 
+  // 1. check if newzone is full
+  // 2. check if card is tagged into either of the zones for this HMI
+  // 3. if not tagged into either then tag into default and flag alert
+  // 4. if tagged into either then flip zone to the other zone
+  // 5. if asset code was provided then assign that asset to the card
+
+
+
   knex('cards as c')
     .select([
       'c.zone as tag_in', 
