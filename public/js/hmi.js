@@ -1,7 +1,10 @@
-hmi_update();
 var timeout_ret;
 var timout_numpad;
 var inputcodeElement;
+
+var data = {};
+
+hmi_update();
 
 // Numpad button logic
 $('.numpad-container .code-btn').on('click', function(){
@@ -20,202 +23,191 @@ $('#remove-btn').on('click', function(){
     inputcodeElement.val('');
 });
 
-// TESTING BUTTON - REMOVE LATER
-$('#test').on('click', function(){
+$('#skip-btn').on('click', function(){
+    // wipe the input field and hide the numpad
+    inputcodeElement.val('');
+    $('#numpad').modal('hide');
 
-    $.post('/hmi-update/update')
-        .then((result) => {
-        }
-    );
+    tagCard();
 });
 
-// // submit button on numpad
-// $('#validate-btn').on('click', function(){
-//     var x = document.getElementsByClassName("details");
-//     var y = document.getElementsByClassName("alert");
+// submit button on numpad
+$('#validate-btn').on('click', function(){
+    var x = document.getElementsByClassName("details");
+    var y = document.getElementsByClassName("alert");
 
-//     // check for valid number
-//     if(  inputcodeElement.val() > 0 && inputcodeElement.val() < 1000){
-//         // grab scanned card data
-//         $.get('/hmi-update')
-//         .then((result) => {
-//             name = result.hmi.name;
-//             date = result.hmi.date;
-//             time = result.hmi.time;
-//             tag_in  = result.hmi.tag_in;
-//             is_update = result.hmi.is_update;
-//             card_no = result.hmi.card_no;
-//         })
-//         .then(() =>{
-//             // attempt to tag card in/out and assign it the lamp code
-//             $.post('/hmi-update/tag_on', {reader_id: card_no, name: name, code: inputcodeElement.val()})
-//                 .done(() => {
-//                     $('#numpad').modal('hide');
-//                         // generate tag on/off screen
-//                         x[0].innerText = "Name: " + name;
-//                         x[1].innerText = "Date: " + date;
-//                         x[2].innerText = "Time: " + time;
-//                         y[0].innerText = 'TAGGED ON';
-//                         $("body").removeClass('bg-danger');
-//                         $("body").removeClass('bg-dark');
-//                         $("body").addClass('bg-success');   
+    // check for valid number
+    if(  inputcodeElement.val() > 0 && inputcodeElement.val() < 1000 ){
+        
+        // attempt to tag card in/out and assign it the lamp code
+        $.post('/hmi-update/tag_on', {card_no: data.hmi.card_no, device: inputcodeElement.val()})
+            .done(() => {
+                
+                // wipe the input field and hide the numpad
+                inputcodeElement.val('');
+                $('#numpad').modal('hide');
 
-//                         timeout_numpad = clearInterval(timout_numpad);
-                        
-//                         // allow wait time before polling for card again
-//                         timeout_ret =setTimeout(function(){
-//                             $.post('clear_update')
-//                             .done(() => {console.log()})
-//                             .fail(() => {console.log()});
-//                             inputcodeElement.val('');
-//                             updateInterval = setInterval(hmi_update, 1000);
-//                         }, 3000);
-//                 })
-//                 .fail((res) => {
-//                     // display error message and reset numpad timer
-//                     console.log(res.status + ' ' + res.responseText);
+                // on a success display info on screen
+                x[0].innerText = "Name: " + data.hmi.name;
+                x[1].innerText = "Date: " + data.hmi.date;
+                x[2].innerText = "Time: " + data.hmi.time;
 
-//                     Toastify({
-//                         text: res.responseText,
-//                         duration: 3000,
-//                         backgroundColor: "red",
-//                         position: "center",
-//                     }).showToast();
+                // info shown dependent on the config of the device
+                if(data.hmi.tag_in == data.device.zoneOne){
+                    y[0].innerText = data.device.zoneTwoName;
+                    $("body").removeClass('bg-dark');
+                    $("body").css('background-color', data.device.zoneTwoColour);
+                }
+                else {
+                    y[0].innerText = data.device.zoneOneName;
+                    $("body").removeClass('bg-dark');
+                    $("body").css('background-color', data.device.zoneOneColour);       
+                }
 
-//                     inputcodeElement.val('');
-//                     numpadTimeout();
-//                 });
-//         })
-//         .catch(() => {
-//             // display error message and reset numpad timer
-//             Toastify({
-//                 text: "Error accessing database",
-//                 duration: 3000,
-//                 backgroundColor: "red",
-//                 position: "center",
-//             }).showToast();
+                // clear out scanned card data then call hmi_update again
+                clearTimeout(timeout_ret);
+                timeout_ret =setTimeout(function(){
+                    $.post('/hmi-update/clear_update')
+                    .done(() => {console.log(); hmi_update();})
+                    .fail(() => {console.log(); hmi_update();});
+                }, 2500);
+            })
+            .fail((res) => {
+                // display error message and reset numpad timer
+                Toastify({
+                    text: res.responseText,
+                    duration: 3000,
+                    backgroundColor: "red",
+                    position: "center",
+                }).showToast();
 
-//             inputcodeElement.val('');
-//             numpadTimeout();
-//         });
-//     }
-//     else {
-//         // display error message and reset numpad timer
-//         Toastify({
-//             text: "Invalid Lamp Code",
-//             duration: 3000,
-//             backgroundColor: "red",
-//             position: "center",
-//         }).showToast();
+                inputcodeElement.val('');
+                numpadTimeout();
+            });
+    }
+    else {
+        // display error message and reset numpad timer
+        Toastify({
+            text: "Invalid Lamp Code",
+            duration: 3000,
+            backgroundColor: "red",
+            position: "center",
+        }).showToast();
 
-//         inputcodeElement.val('');
-//         numpadTimeout();
-//     }
-// });
+        inputcodeElement.val('');
+        numpadTimeout();
+    }
+});
 
-// // function to create the numpad
-// function numpad() {
-//     // clear out number box then show numpad
-//     updateInterval = clearInterval(updateInterval);
-//     $('#numpad').modal('show');
+// function to create the numpad
+function numpad() {
+    // clear out number box then show numpad
+    $('#numpad').modal('show');
 
-//     inputcodeElement = $('input#input-field');
+    inputcodeElement = $('input#input-field');
 
-//     // assign the numbers to the buttons
-//     var inputs = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-//     $('.code-btn').each((index, element) => {
-//         $(element).data('number', inputs[index]);
-//         $(element).html(inputs[index]);
-//     });
+    // assign the numbers to the buttons
+    var inputs = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+    $('.code-btn').each((index, element) => {
+        $(element).data('number', inputs[index]);
+        $(element).html(inputs[index]);
+    });
 
-//     numpadTimeout();
-// }   
+    numpadTimeout();
+}   
 
 // function to hide the numpad after 10 seconds
 function numpadTimeout() {
     clearTimeout(timout_numpad);
     timout_numpad = setTimeout(function(){
+
         // wipe the input field and hide the numpad
         inputcodeElement.val('');
         $('#numpad').modal('hide');
-        // clear out scanned card data
-        $.post('clear_update')
-        .done(() => {console.log()})
-        .fail(() => {console.log()});
-        // start polling for scanned card data again
-        updateInterval = setInterval(hmi_update, 1000);
+
+        // clear out scanned card data then call hmi_update again
+        clearTimeout(timeout_ret);
+        timeout_ret =setTimeout(function(){
+            $.post('/hmi-update/clear_update')
+            .done(() => {console.log(); hmi_update();})
+            .fail(() => {console.log(); hmi_update();});
+        }, 1000);
+
     }, 10000);
 }
 
 // function to poll for scanned card data
-function hmi_update(){
-    // grab scanned card data
-    $.get('/hmi-update')
-        .then((result) => {
-            name = result.hmi.name;
-            date = result.hmi.date;
-            time = result.hmi.time;
-            tag_in  = result.hmi.tag_in;
-            is_update = result.hmi.is_update;
-            card_no = result.hmi.card_no;   
-            // also grab HMI config
-            device = result.device;
+function tagCard(){
+    var x = document.getElementsByClassName("details");
+    var y = document.getElementsByClassName("alert");
+
+    // if a card has been scanned then post a tag on
+    $.post('tag_on', {card_no: data.hmi.card_no})
+        .done(() => {
+            // on a success display info on screen
+            x[0].innerText = "Name: " + data.hmi.name;
+            x[1].innerText = "Date: " + data.hmi.date;
+            x[2].innerText = "Time: " + data.hmi.time;
+
+            // info shown dependent on the config of the device
+            if(data.hmi.tag_in == data.device.zoneOne){
+                y[0].innerText = data.device.zoneTwoName;
+                $("body").removeClass('bg-dark');
+                $("body").css('background-color', data.device.zoneTwoColour);
+            }
+            else {
+                y[0].innerText = data.device.zoneOneName;
+                $("body").removeClass('bg-dark');
+                $("body").css('background-color', data.device.zoneOneColour);       
+            }
+            
+            // clear out scanned card data then call hmi_update again
+            clearTimeout(timeout_ret);
+            timeout_ret =setTimeout(function(){
+                $.post('/hmi-update/clear_update')
+                .done(() => {console.log(); hmi_update();})
+                .fail(() => {console.log(); hmi_update();});
+            }, 2500);
         })
-        .then(() =>{
-            var x = document.getElementsByClassName("details");
-            var y = document.getElementsByClassName("alert");
+        .fail((res) => {
+            console.log(res.status + ' ' + res.responseText);
+            // on a fail display error message
+            Toastify({
+                text: res.responseText,
+                duration: 3000,
+                backgroundColor: "red",
+                position: "center",
+                style: { 
+                    padding: "40px",
+                    fontSize: "40px",
+                    textAlign: "center",
+                },
+            }).showToast();
+            
+            // clear out scanned card data then call hmi_update again
+            clearTimeout(timeout_ret);
+            timeout_ret =setTimeout(function(){
+                $.post('/hmi-update/clear_update')
+                .done(() => {console.log(); hmi_update();})
+                .fail(() => {console.log(); hmi_update();});
+            }, 2500);
+        });
+}
 
-            // if a card has been scanned then post a tag on
-            if(is_update == 1){
-                $.post('/hmi-update/tag_on', {card_no: card_no})
-                    .done(() => {
-                        // on a success display info on screen
-                        x[0].innerText = "Name: " + name;
-                        x[1].innerText = "Date: " + date;
-                        x[2].innerText = "Time: " + time;
+function hmi_update() {
+    var x = document.getElementsByClassName("details");
+    var y = document.getElementsByClassName("alert");
 
-                        // info shown dependent on the config of the device
-                        if(tag_in == device.zoneOne){
-                            y[0].innerText = device.zoneTwoName;
-                            $("body").removeClass('bg-dark');
-                            $("body").css('background-color', device.zoneTwoColour);
-                        }
-                        else {
-                            y[0].innerText = device.zoneOneName;
-                            $("body").removeClass('bg-dark');
-                            $("body").css('background-color', device.zoneOneColour);       
-                        }
+    // grab scanned card data
+    $.get('/api')
+        .then((result) => {
+            data = result;
 
-                        // clear out scanned card data then call hmi_update again
-                        timeout_ret =setTimeout(function(){
-                            $.post('clear_update')
-                            .done(() => {console.log(); hmi_update();})
-                            .fail(() => {console.log(); hmi_update();});
-                        }, 2500);
-                    })
-                    .fail((res) => {
-                        console.log(res.status + ' ' + res.responseText);
-
-                        // on a fail display error message
-                        Toastify({
-                            text: res.responseText,
-                            duration: 3000,
-                            backgroundColor: "red",
-                            position: "center",
-                            style: { 
-                                padding: "40px",
-                                fontSize: "40px",
-                                textAlign: "center",
-                            },
-                        }).showToast();
-
-                        // clear out scanned card data then call hmi_update again
-                        timeout_ret =setTimeout(function(){
-                            $.post('clear_update')
-                            .done(() => {console.log(); hmi_update();})
-                            .fail(() => {console.log(); hmi_update();});
-                        }, 2500);
-                    });
+            if(data.hmi.is_update == 1){
+                if(data.device.numpad)
+                    numpad();
+                else
+                    tagCard();
             }
             else{
                 // otherwise display default screen
@@ -227,6 +219,7 @@ function hmi_update(){
                 $("body").addClass('bg-dark');   
 
                 // call hmi_update again after 3 seconds
+                clearTimeout(timeout_ret);
                 timeout_ret =setTimeout(function(){
                     hmi_update();
                 }, 2500);
@@ -242,6 +235,7 @@ function hmi_update(){
             }).showToast();
 
             // call hmi_update again after 3 seconds
+            clearTimeout(timeout_ret);
             timeout_ret =setTimeout(function(){
                 hmi_update();
             }, 2500);

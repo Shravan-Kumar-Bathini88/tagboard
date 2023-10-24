@@ -1,19 +1,20 @@
 var express = require('express');
 var router = express.Router();
 var knex = require('../database');
+var hmi = require('../public/js/global').hmi;
 
 // display hmi screen
-router.get('/', function(req, res, next) {
+router.get('/preview', function(req, res, next) {
     res.render('hmi');
 });
 
 // TEST FUNCTION TO UPDATE HMI
 router.post('/update', function(req, res){
-  hmi.name = 'Brian';
+  hmi.name = 'John Smith';
   hmi.date = '16/03/2023';
   hmi.time = '09:31:52';
-  hmi.tag_in = 15;
-  hmi.card_no = 'D49A6501';
+  hmi.tag_in = 2;
+  hmi.card_no = '1111';
   hmi.is_update = 1;
   
   res.sendStatus(200);
@@ -46,6 +47,7 @@ router.post('/tag_on', function(req, res){
 
   knex('cards as c')
     .select([
+      'c.code as id',
       'c.zone as tag_in', 
       'p.name as name', 
       'z.name as zone_name'
@@ -94,10 +96,13 @@ router.post('/tag_on', function(req, res){
         else {
           if(skipped) {
             knex('alerts')
-              .insert({ state: 0, code: 'TAG' + rows[0].name, label: 'TAG:' + rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, modified: knex.fn.now() })
+              .insert({ code: 'TAG ' + rows[0].id, label: 'TAG: ' + rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, state: 0, modified: knex.fn.now() })
+              .onConflict('code')
+              .merge()
               .then(() => {
                 console.log('Alert added');
-              });
+              })
+              .catch(console.log);
           }
 
           // update card with new zone
@@ -106,6 +111,8 @@ router.post('/tag_on', function(req, res){
             .update({
               zone: newZone,
               chamber: null,
+              // if asset code was provided then assign that asset to the card
+              asset_code: (req.body.device ? req.body.device : null),
               timestamp: knex.fn.now(),
             })
             .then(() => {
@@ -115,16 +122,18 @@ router.post('/tag_on', function(req, res){
                   name: rows[0].name,
                   zone: newZone,
                   device_code: null,
-                  time: knex.fn.now(),
+                  timestamp: knex.fn.now(),
                 })
                 .then(() => {
-                  res.sendStatus(200);
+                  return res.status(200).send('Tag Success');
                 })
-            });
+                .catch(console.log);
+            })
+            .catch(() => {return res.status(500).send('Unknown Asset Code');});
         }
       }
     })
-    .catch(console.log);
+    .catch(() => {return res.status(500).send('Database Error');});
 });
 
 function zeroFill( number, width )
