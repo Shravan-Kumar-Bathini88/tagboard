@@ -113,32 +113,28 @@ app.use('*', (req, res, next) =>{
     .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
     .where('hmis.id', HMI_ID)
     .then((rows) => {
-      if(rows.length === 0){
-        // if the HMI ID doesn't exist in the database, create it
-        knex('hmis')
-          .insert({
-            id: HMI_ID,
-            name: 'HMI ' + HMI_ID,
-            modified: knex.fn.now(),
-          })
-          .then(() => {
-            res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID};
-            next();
-          })
-          .catch(console.log);
-      }
-      else {
-        // update the last modified time of the HMI
-        knex('hmis')
-          .update({
-            modified: knex.fn.now(),
-          })
-          .where('id', HMI_ID)
-          .catch(console.log);
+      // if the HMI ID doesn't exist in the database, create it, otherwise update it
+      knex('hmis')
+        .insert({
+          id: HMI_ID,
+          name: 'HMI ' + HMI_ID,
+          modified: knex.fn.now(),
+        })
+        .onConflict('id')
+        .merge('modified')
+        .then(() => {
 
-        res.locals.device = rows[0];
-        next();
-      }
+          // grab hmi info or use inserted info
+          if(rows.length == 0) {
+            res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID};
+          }
+          else {
+            res.locals.device = rows[0];
+          }
+
+          next();
+        })
+        .catch(console.log);
     })
     .catch(console.log)
 });
@@ -214,6 +210,23 @@ app.use('*', (req, res, next) => {
   res.locals.zoneCounts = zoneCounts;
 
   next();
+});
+
+app.use('', (req, res, next) => {
+  knex('params')
+    .select('*')
+    .where('key', 'numpad')
+    .then((rows) => {
+      if((rows[0] ? rows[0].value : '') == 'true') {
+        res.locals.device.numpad = true;
+      }
+      else {
+        res.locals.device.numpad = false;
+      }
+      console.log(res.locals.device.numpad);
+      next();
+    })
+    .catch(console.log);
 });
 
 //app.use('/', indexRouter);
