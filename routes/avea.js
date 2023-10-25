@@ -33,7 +33,7 @@ router.get('/avea.html', function(req, res){
   }
 });
   
-  // check php message from avea card reader
+// check php message from avea card reader
 router.get('/avea.php', function(req, res){
   is_exist = false;
 
@@ -86,13 +86,63 @@ router.get('/avea.php', function(req, res){
           hmi.name = rows[0].name;
           hmi.date = date;
           hmi.time = time;
-          hmi.tag_in = rows[0].tag_in;
+          hmi.tag_in = rows[0].zone;
           hmi.card_no = req.query.uid;
           hmi.is_update = 1;
         }
       })
       .catch(console.log)
       .then(() => {res.send(avea_cmd)});         
+  }
+  // older version of card reader
+  else if(req.query.cmd == 'REC') {
+    // format card number
+    var rec_no = req.query.recno;
+    var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
+    
+    _card_no = req.query.code;
+
+    // check status of card in database
+    database('cards')
+      .select('cards.*', 'people.name')
+      .join('people', 'cards.person', 'people.id')
+      .where('cards.code', req.query.code)
+      .then((rows) => {
+        if(rows.length < 1){
+          console.log("Card does not exist in register");
+
+          // update new card table to allow easy registration of card
+          database('new_card')
+            .select('*')
+            .where({ id: 1 })
+            .then(results => {
+              if(results.length == 0) {
+                database('new_card')
+                .insert({ id: 1, code: req.query.code, hmi: res.locals.device.name })
+                .catch(console.log);
+              }
+              else {
+                database('new_card')
+                .update({ code: req.query.code, hmi: res.locals.device.name })
+                .where({ id: 1 })
+                .catch(console.log);
+              }
+            })
+            .catch(console.log);
+
+        }
+        else{
+          // if exists then set data to current scanned data
+          hmi.name = rows[0].name;
+          hmi.date = date;
+          hmi.time = time;
+          hmi.tag_in = rows[0].zone;
+          hmi.card_no = req.query.code;
+          hmi.is_update = 1;
+        }
+      })
+      .catch(console.log)
+      .then(() => {res.send(avea_cmd)});     
   }
   // does something ?
   else if(req.query.cmd == 'PU'){
