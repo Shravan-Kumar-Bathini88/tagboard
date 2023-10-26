@@ -4,7 +4,7 @@ var knex = require('../database');
 var hmi = require('../public/js/global').hmi;
 
 // display hmi screen
-router.get('/preview', function(req, res, next) {
+router.get('/', function(req, res, next) {
     res.render('hmi');
 });
 

@@ -2,9 +2,38 @@ var timeout_ret;
 var timout_numpad;
 var inputcodeElement;
 
+var device = $('#heading').data('device');
 var data = {};
 
-hmi_update();
+// connect to the websocket to grab scanned card data
+var socket = new WebSocket("ws://localhost:1337/api");
+
+socket.onopen = function(e) {
+    console.log("[open] Connection established");
+}
+
+socket.onmessage = function(event) {
+    data = JSON.parse(event.data);
+}
+
+socket.onerror = function(error) {
+    Toastify({
+        text: 'Connection to server failed',
+        duration: 3000,
+        backgroundColor: "red",
+        position: "center",
+    }).showToast();
+}
+
+socket.onclose = function(event) {
+    if (event.wasClean) {
+        console.log(`[close] Connection closed cleanly, code=${event.code} reason=${event.reason}`);
+    } else {
+        console.log('[close] Connection died');
+    }
+}
+
+setTimeout(hmi_update, 5000)
 
 // Numpad button logic
 $('.numpad-container .code-btn').on('click', function(){
@@ -53,15 +82,15 @@ $('#validate-btn').on('click', function(){
                 x[2].innerText = "Time: " + data.hmi.time;
 
                 // info shown dependent on the config of the device
-                if(data.hmi.tag_in == data.device.zoneOne){
-                    y[0].innerText = data.device.zoneTwoName;
+                if(data.hmi.tag_in == device.zoneOne){
+                    y[0].innerText = device.zoneTwoName;
                     $("body").removeClass('bg-dark');
-                    $("body").css('background-color', data.device.zoneTwoColour);
+                    $("body").css('background-color', device.zoneTwoColour);
                 }
                 else {
-                    y[0].innerText = data.device.zoneOneName;
+                    y[0].innerText = device.zoneOneName;
                     $("body").removeClass('bg-dark');
-                    $("body").css('background-color', data.device.zoneOneColour);       
+                    $("body").css('background-color', device.zoneOneColour);       
                 }
 
                 // clear out scanned card data then call hmi_update again
@@ -150,15 +179,15 @@ function tagCard(){
             x[2].innerText = "Time: " + data.hmi.time;
 
             // info shown dependent on the config of the device
-            if(data.hmi.tag_in == data.device.zoneOne){
-                y[0].innerText = data.device.zoneTwoName;
+            if(data.hmi.tag_in == device.zoneOne){
+                y[0].innerText = device.zoneTwoName;
                 $("body").removeClass('bg-dark');
-                $("body").css('background-color', data.device.zoneTwoColour);
+                $("body").css('background-color', device.zoneTwoColour);
             }
             else {
-                y[0].innerText = data.device.zoneOneName;
+                y[0].innerText = device.zoneOneName;
                 $("body").removeClass('bg-dark');
-                $("body").css('background-color', data.device.zoneOneColour);       
+                $("body").css('background-color', device.zoneOneColour);       
             }
             
             // clear out scanned card data then call hmi_update again
@@ -198,46 +227,30 @@ function hmi_update() {
     var x = document.getElementsByClassName("details");
     var y = document.getElementsByClassName("alert");
 
-    // grab scanned card data
-    $.get('/api')
-        .then((result) => {
-            data = result;
+    // send a message to the websocket to grab scanned card data
+    socket.send('get');
 
-            if(data.hmi.is_update == 1){
-                if(data.device.numpad)
-                    numpad();
-                else
-                    tagCard();
-            }
-            else{
-                // otherwise display default screen
-                clearTimeout(timeout_ret);
-                x[0].innerText = " ";
-                x[1].innerText = " ";
-                x[2].innerText = "\nREADY";
-                y[0].innerText = 'Please tap card to tag in/out';
-                $("body").addClass('bg-dark');   
-
-                // call hmi_update again after 3 seconds
-                clearTimeout(timeout_ret);
-                timeout_ret =setTimeout(function(){
-                    hmi_update();
-                }, 2500);
-            }
-        })
-        .catch(() => {
-            // display error message and reset numpad timer
-            Toastify({
-                text: "Error Accessing Database",
-                duration: 3000,
-                backgroundColor: "red",
-                position: "center",
-            }).showToast();
+    setTimeout(() => {
+        if(data.hmi ? data.hmi.is_update == 1 : false){
+            if(device.numpad)
+                numpad();
+            else
+                tagCard();
+        }
+        else{
+            // otherwise display default screen
+            clearTimeout(timeout_ret);
+            x[0].innerText = " ";
+            x[1].innerText = " ";
+            x[2].innerText = "\nREADY";
+            y[0].innerText = 'Please tap card to tag in/out';
+            $("body").addClass('bg-dark');   
 
             // call hmi_update again after 3 seconds
             clearTimeout(timeout_ret);
             timeout_ret =setTimeout(function(){
                 hmi_update();
-            }, 2500);
-        });
+            }, 1500);
+        }
+    }, 1000);
 }

@@ -1,5 +1,6 @@
 var createError = require('http-errors');
 var express = require('express');
+var expressWs = require('express-ws');
 var session = require('express-session');
 var path = require('path');
 var cookieParser = require('cookie-parser');
@@ -8,11 +9,18 @@ var bodyParser = require('body-parser');
 var passport = require('passport');
 var fs = require('fs');
 
+var app = express();
+var appWs = expressWs(app);
+
 var indexRouter = require('./routes/index');
 var aveaRouter  = require('./routes/avea');
 var api         = require('./routes/api');
 var hmi_update  = require('./routes/hmi-update');
 var splashScreen = require('./routes/splash');
+
+app.listen(1337, () => {
+  console.log('Listening on port 1337');
+});
 
 // generate an id for the HMI or grab one from included text file
 var HMI_ID = null;
@@ -64,8 +72,6 @@ i18n.configure({
   defaultLocale : 'en-AU',
   cookie : 'Language',
 });
-
-var app = express();
 
 app.use(i18n.init);
 
