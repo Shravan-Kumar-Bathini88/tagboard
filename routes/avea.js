@@ -1,38 +1,11 @@
 var express = require('express');
 var database = require('../database');
-const moment = require('moment');
 var router = express.Router();
 var hmi = require('../public/js/global').hmi;
-var details = require('../public/js/global').details;
-var card_details = require('../public/js/global').card_details;
 var server_ip = require('../public/js/global').server_ip;
 
 var _card_no = -1;
 
-// check php message from avea card reader -- UNUSED
-router.get('/avea.html', function(req, res){
-  if(req.query.cmd == 'REC'){
-    var rec_no = req.query.recno;
-    var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
-    
-    database('cards')
-      .select('zone')
-      .where('code', req.query.code)
-      .then((rows) => {
-        if(rows.length < 1){
-          card_details.is_exist = false;
-          card_details.card_no = req.query.code;
-        }
-        else{
-          card_details.is_exist = true;
-          card_details.card_no = req.query.code;
-      }
-    })
-    .catch(console.log)
-    .then(() => {res.send(avea_cmd)}); 
-  }
-});
-  
 // check php message from avea card reader
 router.get('/avea.php', function(req, res){
   is_exist = false;

@@ -14,8 +14,6 @@ var api         = require('./routes/api');
 var hmi_update  = require('./routes/hmi-update');
 var splashScreen = require('./routes/splash');
 
-var card_details  = require('./public/js/global').card_details;
-
 // generate an id for the HMI or grab one from included text file
 var HMI_ID = null;
 
@@ -86,11 +84,6 @@ app.use(bodyParser.json());
 app.use(session(sessionOptions));
 app.use(passport.session());
 app.use(passport.initialize());
-
-app.use('*', (req, res, next) =>{
-  res.locals.card_details = card_details;
-  next();
-});
 
 app.use('*', (req, res, next) => {
   res.locals.hmi_id = HMI_ID;
@@ -223,7 +216,6 @@ app.use('', (req, res, next) => {
       else {
         res.locals.device.numpad = false;
       }
-      console.log(res.locals.device.numpad);
       next();
     })
     .catch(console.log);
