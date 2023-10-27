@@ -36,22 +36,10 @@ router.get('/avea.php', function(req, res){
 
           // update new card table to allow easy registration of card
           database('new_card')
-            .select('*')
-            .where({ id: 1 })
-            .then(results => {
-              if(results.length == 0) {
-                database('new_card')
-                .insert({ id: 1, code: req.query.uid, hmi: res.locals.device.name })
-                .catch(console.log);
-              }
-              else {
-                database('new_card')
-                .update({ code: req.query.uid, hmi: res.locals.device.name })
-                .where({ id: 1 })
-                .catch(console.log);
-              }
-            })
-            .catch(console.log);
+          .insert({ id: 1, code: req.query.uid, hmi: res.locals.device.name })
+          .onConflict('id')
+          .merge()
+          .catch(console.log);
 
         }
         else{
@@ -86,22 +74,10 @@ router.get('/avea.php', function(req, res){
 
           // update new card table to allow easy registration of card
           database('new_card')
-            .select('*')
-            .where({ id: 1 })
-            .then(results => {
-              if(results.length == 0) {
-                database('new_card')
-                .insert({ id: 1, code: req.query.code, hmi: res.locals.device.name })
-                .catch(console.log);
-              }
-              else {
-                database('new_card')
-                .update({ code: req.query.code, hmi: res.locals.device.name })
-                .where({ id: 1 })
-                .catch(console.log);
-              }
-            })
-            .catch(console.log);
+          .insert({ id: 1, code: req.query.code, hmi: res.locals.device.name })
+          .onConflict('id')
+          .merge()
+          .catch(console.log);
 
         }
         else{
