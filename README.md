@@ -1,14 +1,19 @@
 # Tagboard
 
-Version: 1.4 - PO748 Oz Minerals
+Version: 1.5
 
 Electronic tagboard system running on Node.js
 Manages the tagging on and off of RFID cards in a centralised database across multiple tagboards.
-Running the application in a web browser allows access to UI for viewing card statuses, add new cards and view tag history.
+
+Sentinel server is used to manage the database and provide a web interface.
+Web interface provides a UI for viewing ID card statuses, add new ID cards and view tag history.
+MineARC devices can be assigned to ID cards and will be displayed on the web interface.
 
 ## Version Changes
 
 Replacing a tag on/off parameter to instead denote zones, tagboards are placed at the border of two zones and will switch a card between those zones.
+Replaced API route calls with websocket connections to reduce latency on the HMI.
+Added splash screen route to be accessed by display screen on the tagboard to display ID cards within the tagboards primary zone.
 
 ## Getting Started
 
@@ -64,4 +69,3 @@ Errors running bash files (tagboard.sh and firefox.sh)
 
 * **Mitchell Pontague** - [mitchellpontague](https://github.com/mitchellpontague)
 * **Nicholas Ebsworth** - [ThatWrenchDev](https://github.com/ThatWrenchDev)
-
