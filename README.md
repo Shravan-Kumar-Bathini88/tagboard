@@ -25,8 +25,7 @@ These instructions will get you a copy of the project up and running.
 ** Linux **
 apt-get install nodejs
 apt-get install npm
-apt-get install chromium-browser
-apt-get install forever
+apt-get install firefox-esr
 
 ** Windows **
 Install [chocolatey](https://chocolatey.org/install)
