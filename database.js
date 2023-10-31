@@ -4,8 +4,8 @@ const knex =
     connection: {
       host: 'localhost',
       port: 3306, 
-      user: 'root',
-      password: 'root',
+      user: 'guardian',
+      password: 'Guardian1',
       database: 'sentinel'
     }, 
     useNullAsDefault: true
