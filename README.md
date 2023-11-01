@@ -48,6 +48,19 @@ Flash SD card with image located in repository releases
 Ensure tagboard launches on boot - add crontab job to launch tagboard.sh on boot
 ```
 
+### HMI Image
+```
+Remove cursor
+    - sudo apt-get install unclutter
+    - unclutter -idle 0.1 -root
+    - in crontab -e @reboot unclutter -idle 0
+
+Remove screen flickering
+    - sudo apt-get install cvt
+    - create modeline with cvt 1024 600 75
+    - create /etc/X11/xorg.conf.d/10-monitor.conf using the modeline. Example [Here](https://bbs.archlinux.org/viewtopic.php?id=217719)
+```
+
 ### Database
 
 * Refer to MineARC Sentinel Server documentation [Here](https://github.com/MineARC/sentinel)
