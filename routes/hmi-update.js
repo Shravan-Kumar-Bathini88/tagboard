@@ -4,7 +4,7 @@ var knex = require('../database');
 var hmi = require('../public/js/global').hmi;
 
 // display hmi screen
-router.get('/', function(req, res, next) {
+router.get('/hmi', function(req, res, next) {
     res.render('hmi');
 });
 
@@ -60,11 +60,11 @@ router.post('/tag_on', function(req, res){
 
       if(rows.length === 0){
         // card not found
-        res.status(404).send('Card Not Found');
+        return res.status(404).send('Card Not Found');
       }
       else if(!res.locals.device.zoneOne || !res.locals.device.zoneTwo){
         // no zones assigned to this HMI
-        res.status(404).send('Tagboard Zones Are Not Configured');
+        return res.status(404).send('Tagboard Zones Are Not Configured');
       }
       else{
         var newZone = '';
@@ -87,11 +87,11 @@ router.post('/tag_on', function(req, res){
         //check if newzone is full
         if(newZone == res.locals.device.zoneOne && res.locals.zoneCounts.one >= res.locals.device.zoneOneSize) {
           // zone one is full
-          res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
+          return res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
         }
         else if(newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) {
           // zone two is full
-          res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneTwoName + ' Is At Capacity');
+          return res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneTwoName + ' Is At Capacity');
         }
         else {
           if(skipped) {
