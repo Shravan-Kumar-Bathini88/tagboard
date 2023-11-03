@@ -119,6 +119,11 @@ $('#validate-btn').on('click', function(){
             });
     }
     else {
+        // wipe the input field and hide the numpad
+        inputcodeElement.val('');
+        clearTimeout(timout_numpad);
+        $('#numpad').modal('hide');
+
         // display error message and reset numpad timer
         Toastify({
             text: "Invalid Lamp Code",
@@ -126,9 +131,6 @@ $('#validate-btn').on('click', function(){
             backgroundColor: "red",
             position: "center",
         }).showToast();
-
-        inputcodeElement.val('');
-        numpadTimeout();
     }
 });
 
