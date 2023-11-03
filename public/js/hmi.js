@@ -2,7 +2,6 @@ var timeout_ret;
 var timout_numpad;
 var inputcodeElement;
 
-var device = $('#heading').data('device');
 var data = {};
 
 // connect to the websocket to grab scanned card data
@@ -82,15 +81,15 @@ $('#validate-btn').on('click', function(){
                 x[2].innerText = "Time: " + data.hmi.time;
 
                 // info shown dependent on the config of the device
-                if(data.hmi.tag_in == device.zoneOne){
-                    y[0].innerText = device.zoneTwoName;
+                if(data.hmi.tag_in == data.device.zoneOne){
+                    y[0].innerText = data.device.zoneTwoName;
                     $("body").removeClass('bg-dark');
-                    $("body").css('background-color', device.zoneTwoColour);
+                    $("body").css('background-color', data.device.zoneTwoColour);
                 }
                 else {
-                    y[0].innerText = device.zoneOneName;
+                    y[0].innerText = data.device.zoneOneName;
                     $("body").removeClass('bg-dark');
-                    $("body").css('background-color', device.zoneOneColour);       
+                    $("body").css('background-color', data.device.zoneOneColour);       
                 }
 
                 // clear out scanned card data then call hmi_update again
@@ -179,15 +178,15 @@ function tagCard(){
             x[2].innerText = "Time: " + data.hmi.time;
 
             // info shown dependent on the config of the device
-            if(data.hmi.tag_in == device.zoneOne){
-                y[0].innerText = device.zoneTwoName;
+            if(data.hmi.tag_in == data.device.zoneOne){
+                y[0].innerText = data.device.zoneTwoName;
                 $("body").removeClass('bg-dark');
-                $("body").css('background-color', device.zoneTwoColour);
+                $("body").css('background-color', data.device.zoneTwoColour);
             }
             else {
-                y[0].innerText = device.zoneOneName;
+                y[0].innerText = data.device.zoneOneName;
                 $("body").removeClass('bg-dark');
-                $("body").css('background-color', device.zoneOneColour);       
+                $("body").css('background-color', data.device.zoneOneColour);       
             }
             
             // clear out scanned card data then call hmi_update again
@@ -232,7 +231,7 @@ function hmi_update() {
 
     setTimeout(() => {
         if(data.hmi ? data.hmi.is_update == 1 : false){
-            if(device.numpad)
+            if(data.device.numpad)
                 numpad();
             else
                 tagCard();

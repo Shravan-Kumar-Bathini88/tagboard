@@ -8,18 +8,6 @@ router.get('/hmi', function(req, res, next) {
     res.render('hmi');
 });
 
-// TEST FUNCTION TO UPDATE HMI
-router.post('/update', function(req, res){
-  hmi.name = 'John Smith';
-  hmi.date = '16/03/2023';
-  hmi.time = '09:31:52';
-  hmi.tag_in = 2;
-  hmi.card_no = '1111';
-  hmi.is_update = 1;
-  
-  res.sendStatus(200);
-});
-
 // reset card data to blank
 router.post('/clear_update', function(req, res){
   hmi.name = '';
@@ -34,16 +22,6 @@ router.post('/clear_update', function(req, res){
 
 // tag card on - changing zone instead of tag on/off
 router.post('/tag_on', function(req, res){
-
-
-  // updates to tagging system 
-  // 1. check if newzone is full
-  // 2. check if card is tagged into either of the zones for this HMI
-  // 3. if not tagged into either then tag into default and flag alert
-  // 4. if tagged into either then flip zone to the other zone
-  // 5. if asset code was provided then assign that asset to the card
-
-
 
   knex('cards as c')
     .select([
@@ -60,11 +38,13 @@ router.post('/tag_on', function(req, res){
 
       if(rows.length === 0){
         // card not found
-        return res.status(404).send('Card Not Found');
+        res.status(404).send('Card Not Found');
+        return;
       }
       else if(!res.locals.device.zoneOne || !res.locals.device.zoneTwo){
         // no zones assigned to this HMI
-        return res.status(404).send('Tagboard Zones Are Not Configured');
+        res.status(404).send('Tagboard Zones Are Not Configured');
+        return;
       }
       else{
         var newZone = '';
@@ -87,16 +67,18 @@ router.post('/tag_on', function(req, res){
         //check if newzone is full
         if(newZone == res.locals.device.zoneOne && res.locals.zoneCounts.one >= res.locals.device.zoneOneSize) {
           // zone one is full
-          return res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
+          res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
+          return;
         }
         else if(newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) {
           // zone two is full
-          return res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneTwoName + ' Is At Capacity');
+          res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneTwoName + ' Is At Capacity');
+          return;
         }
         else {
           if(skipped) {
             knex('alerts')
-              .insert({ code: 'TAG ' + rows[0].id, label: 'TAG: ' + rows[0].name + ' skipped from ' + rows[0].zone_name + ' to ' + res.locals.device.zoneOneName, state: 0, modified: knex.fn.now() })
+              .insert({ code: 'TAG ' + rows[0].id, label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName, state: 0, modified: knex.fn.now() })
               .onConflict('code')
               .merge()
               .then(() => {
@@ -125,15 +107,16 @@ router.post('/tag_on', function(req, res){
                   timestamp: knex.fn.now(),
                 })
                 .then(() => {
-                  return res.status(200).send('Tag Success');
+                  res.status(200).send('Tag Success');
+                  return;
                 })
                 .catch(console.log);
             })
-            .catch(() => {return res.status(500).send('Unknown Asset Code');});
+            .catch(() => { res.status(500).send('Unknown Asset Code'); return; });
         }
       }
     })
-    .catch(() => {return res.status(500).send('Database Error');});
+    .catch(() => { res.status(500).send('Database Error'); return; });
 });
 
 function zeroFill( number, width )

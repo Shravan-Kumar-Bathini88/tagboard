@@ -8,6 +8,7 @@ var logger = require('morgan');
 var bodyParser = require('body-parser');
 var passport = require('passport');
 var fs = require('fs');
+var device = require('./public/js/global').device;
 
 var app = express();
 var appWs = expressWs(app);
@@ -126,9 +127,31 @@ app.use('*', (req, res, next) =>{
           // grab hmi info or use inserted info
           if(rows.length == 0) {
             res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID};
+
+            device.id = HMI_ID;
+            device.name ='HMI ' + HMI_ID;
+            device.zoneOne = null;
+            device.zoneTwo = null;
+            device.zoneOneName = '';
+            device.zoneTwoName = '';
+            device.zoneOneColour = '';
+            device.zoneTwoColour = '';
+            device.zoneOneSize = null;
+            device.zoneTwoSize = null;
           }
           else {
             res.locals.device = rows[0];
+
+            device.id = rows[0].id;
+            device.name =rows[0].name;
+            device.zoneOne = rows[0].zoneOne;
+            device.zoneTwo = rows[0].zoneTwo;
+            device.zoneOneName = rows[0].zoneOneName;
+            device.zoneTwoName = rows[0].zoneTwoName;
+            device.zoneOneColour = rows[0].zoneOneColour;
+            device.zoneTwoColour = rows[0].zoneTwoColour;
+            device.zoneOneSize = rows[0].zoneOneSize;
+            device.zoneTwoSize = rows[0].zoneTwoSize;
           }
 
           next();
