@@ -41,6 +41,9 @@ hmi_update();
 
 // Numpad button logic
 $('.numpad-container .code-btn').on('click', function(){
+    // reset numpad timout
+    numpadTimeout();
+
     // ignore numpad button click is data is undefined or number is already 3 digits
     if ($(this).data('number') !== undefined && inputcodeElement.val().toString().length < 3) {
         var data = $(this).data('number');
@@ -166,7 +169,7 @@ function numpadTimeout() {
             hmi_update();
         }, 1000);
 
-    }, 10000);
+    }, 15000);
 }
 
 // function to poll for scanned card data
