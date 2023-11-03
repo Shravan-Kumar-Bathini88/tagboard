@@ -13,9 +13,11 @@ var device = require('./public/js/global').device;
 var app = express();
 var appWs = expressWs(app);
 
+module.exports.appWs = appWs;
+
+var api         = require('./routes/api');
 var indexRouter = require('./routes/index');
 var aveaRouter  = require('./routes/avea');
-var api         = require('./routes/api');
 var hmi_update  = require('./routes/hmi-update');
 var splashScreen = require('./routes/splash');
 
@@ -53,6 +55,23 @@ try{
   throw err;
 
 }
+
+setInterval(() => {
+
+  knex('hmis')
+        .insert({
+          id: HMI_ID,
+          name: 'HMI ' + HMI_ID,
+          modified: knex.fn.now(),
+        })
+        .onConflict('id')
+        .merge('modified')
+        .then(() => {
+          console.log('HMI ID updated');
+        })
+        .catch(console.log);
+
+}, 60000);
 
 var i18n = require('i18n');
 var knex = require('./database');
@@ -113,16 +132,6 @@ app.use('*', (req, res, next) =>{
     .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
     .where('hmis.id', HMI_ID)
     .then((rows) => {
-      // if the HMI ID doesn't exist in the database, create it, otherwise update it
-      knex('hmis')
-        .insert({
-          id: HMI_ID,
-          name: 'HMI ' + HMI_ID,
-          modified: knex.fn.now(),
-        })
-        .onConflict('id')
-        .merge('modified')
-        .then(() => {
 
           // grab hmi info or use inserted info
           if(rows.length == 0) {
@@ -155,8 +164,6 @@ app.use('*', (req, res, next) =>{
           }
 
           next();
-        })
-        .catch(console.log);
     })
     .catch(console.log)
 });
@@ -272,4 +279,4 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
-module.exports = app;
+module.exports.app = app;

@@ -4,7 +4,7 @@
  * Module dependencies.
  */
 
-var app = require('../app');
+var app = require('../app').app;
 var debug = require('debug')('tagboard:server');
 var http = require('http');
 var server_ip = require('../public/js/global').server_ip;
