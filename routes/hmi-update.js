@@ -1,23 +1,10 @@
 var express = require('express');
 var router = express.Router();
 var knex = require('../database');
-var hmi = require('../public/js/global').hmi;
 
 // display hmi screen
 router.get('/hmi', function(req, res, next) {
     res.render('hmi');
-});
-
-// reset card data to blank
-router.post('/clear_update', function(req, res){
-  hmi.name = '';
-  hmi.date = -1;
-  hmi.time = -1;
-  hmi.tag_in = -1;
-  hmi.card_no = -1;
-  hmi.is_update = -1;
-
-  res.sendStatus(200);
 });
 
 // tag card on - changing zone instead of tag on/off
@@ -118,15 +105,5 @@ router.post('/tag_on', function(req, res){
     })
     .catch(() => { res.status(500).send('Database Error'); return; });
 });
-
-function zeroFill( number, width )
-  {
-    width -= number.toString().length;
-    if ( width > 0 )
-    {
-      return new Array( width + (/\./.test( number ) ? 2 : 1) ).join( '0' ) + number;
-    }
-    return number + ""; // always return a string
-  }
 
 module.exports = router;

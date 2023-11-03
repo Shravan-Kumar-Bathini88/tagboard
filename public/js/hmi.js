@@ -5,34 +5,39 @@ var inputcodeElement;
 var data = {};
 
 // connect to the websocket to grab scanned card data
-var socket = new WebSocket("ws://localhost:1337/api");
+function connect() {
+    var socket = new WebSocket("ws://localhost:1337/api");
 
-socket.onopen = function(e) {
-    console.log("[open] Connection established");
-}
+    socket.onopen = function(e) {
+        console.log("[open] Connection established");
+    }
 
-socket.onmessage = function(event) {
-    data = JSON.parse(event.data);
-}
+    socket.onmessage = function(event) {
+        data = JSON.parse(event.data);
 
-socket.onerror = function(error) {
-    Toastify({
-        text: 'Connection to server failed',
-        duration: 3000,
-        backgroundColor: "red",
-        position: "center",
-    }).showToast();
-}
+        // initiate a tag event
+        if(data.device.numpad)
+            numpad();
+        else
+            tagCard();
+    }
 
-socket.onclose = function(event) {
-    if (event.wasClean) {
-        console.log(`[close] Connection closed cleanly, code=${event.code} reason=${event.reason}`);
-    } else {
-        console.log('[close] Connection died');
+    socket.onerror = function(error) {
+        Toastify({
+            text: 'Connection to server failed',
+            duration: 3000,
+            backgroundColor: "red",
+            position: "center",
+        }).showToast();
+    }
+
+    socket.onclose = function(event) {
+        connect();
     }
 }
 
-setTimeout(hmi_update, 5000)
+connect();
+hmi_update();
 
 // Numpad button logic
 $('.numpad-container .code-btn').on('click', function(){
@@ -97,9 +102,7 @@ $('#validate-btn').on('click', function(){
                 // clear out scanned card data then call hmi_update again
                 clearTimeout(timeout_ret);
                 timeout_ret =setTimeout(function(){
-                    $.post('/hmi-update/clear_update')
-                    .done(() => {console.log(); hmi_update();})
-                    .fail(() => {console.log(); hmi_update();});
+                    hmi_update();
                 }, 2500);
             })
             .fail((res) => {
@@ -158,9 +161,7 @@ function numpadTimeout() {
         // clear out scanned card data then call hmi_update again
         clearTimeout(timeout_ret);
         timeout_ret =setTimeout(function(){
-            $.post('/hmi-update/clear_update')
-            .done(() => {console.log(); hmi_update();})
-            .fail(() => {console.log(); hmi_update();});
+            hmi_update();
         }, 1000);
 
     }, 10000);
@@ -194,9 +195,7 @@ function tagCard(){
             // clear out scanned card data then call hmi_update again
             clearTimeout(timeout_ret);
             timeout_ret =setTimeout(function(){
-                $.post('/hmi-update/clear_update')
-                .done(() => {console.log(); hmi_update();})
-                .fail(() => {console.log(); hmi_update();});
+                hmi_update();
             }, 2500);
         })
         .fail((res) => {
@@ -217,9 +216,7 @@ function tagCard(){
             // clear out scanned card data then call hmi_update again
             clearTimeout(timeout_ret);
             timeout_ret =setTimeout(function(){
-                $.post('/hmi-update/clear_update')
-                .done(() => {console.log(); hmi_update();})
-                .fail(() => {console.log(); hmi_update();});
+                hmi_update();
             }, 2500);
         });
 }
@@ -228,29 +225,11 @@ function hmi_update() {
     var x = document.getElementsByClassName("details");
     var y = document.getElementsByClassName("alert");
 
-    // send a message to the websocket to grab scanned card data
-    socket.send('get');
+    // otherwise display default screen
+    x[0].innerText = " ";
+    x[1].innerText = " ";
+    x[2].innerText = "\nREADY";
+    y[0].innerText = 'Please tap card to tag in/out';
+    $("body").addClass('bg-dark');   
 
-    setTimeout(() => {
-        if(data.hmi ? data.hmi.is_update == 1 : false){
-            if(data.device.numpad)
-                numpad();
-            else
-                tagCard();
-        }
-        else{
-            // otherwise display default screen
-            x[0].innerText = " ";
-            x[1].innerText = " ";
-            x[2].innerText = "\nREADY";
-            y[0].innerText = 'Please tap card to tag in/out';
-            $("body").addClass('bg-dark');   
-
-            // call hmi_update again after 3 seconds
-            clearTimeout(timeout_ret);
-            timeout_ret =setTimeout(function(){
-                hmi_update();
-            }, 1000);
-        }
-    }, 1000);
 }

@@ -1,8 +1,9 @@
 var express = require('express');
 var database = require('../database');
 var router = express.Router();
-var hmi = require('../public/js/global').hmi;
-var server_ip = require('../public/js/global').server_ip;
+
+var appWs = require('../app').appWs;
+var aWss = appWs.getWss('/api');
 
 var _card_no = -1;
 
@@ -44,12 +45,18 @@ router.get('/avea.php', function(req, res){
         }
         else{
           // if exists then set data to current scanned data
-          hmi.name = rows[0].name;
-          hmi.date = date;
-          hmi.time = time;
-          hmi.tag_in = rows[0].zone;
-          hmi.card_no = req.query.uid;
-          hmi.is_update = 1;
+          aWss.clients.forEach((client) => {
+            client.send({
+              hmi: {
+                name: rows[0].name,
+                date: date,
+                time: time,
+                tag_in: rows[0].zone,
+                card_no: req.query.code,
+              },
+              device: res.locals.device,
+            });
+          });
         }
       })
       .catch(console.log)
@@ -82,12 +89,18 @@ router.get('/avea.php', function(req, res){
         }
         else{
           // if exists then set data to current scanned data
-          hmi.name = rows[0].name;
-          hmi.date = date;
-          hmi.time = time;
-          hmi.tag_in = rows[0].zone;
-          hmi.card_no = req.query.code;
-          hmi.is_update = 1;
+          aWss.clients.forEach((client) => {
+            client.send({
+              hmi: {
+                name: rows[0].name,
+                date: date,
+                time: time,
+                tag_in: rows[0].zone,
+                card_no: req.query.code,
+              },
+              device: res.locals.device,
+            });
+          });
         }
       })
       .catch(console.log)
