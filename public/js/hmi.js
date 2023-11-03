@@ -54,6 +54,7 @@ $('#remove-btn').on('click', function(){
 $('#skip-btn').on('click', function(){
     // wipe the input field and hide the numpad
     inputcodeElement.val('');
+    clearTimeout(timout_numpad);
     $('#numpad').modal('hide');
 
     tagCard();
@@ -73,6 +74,7 @@ $('#validate-btn').on('click', function(){
                 
                 // wipe the input field and hide the numpad
                 inputcodeElement.val('');
+                clearTimeout(timout_numpad);
                 $('#numpad').modal('hide');
 
                 // on a success display info on screen
@@ -238,7 +240,6 @@ function hmi_update() {
         }
         else{
             // otherwise display default screen
-            clearTimeout(timeout_ret);
             x[0].innerText = " ";
             x[1].innerText = " ";
             x[2].innerText = "\nREADY";
@@ -249,7 +250,7 @@ function hmi_update() {
             clearTimeout(timeout_ret);
             timeout_ret =setTimeout(function(){
                 hmi_update();
-            }, 1500);
+            }, 1000);
         }
     }, 1000);
 }
