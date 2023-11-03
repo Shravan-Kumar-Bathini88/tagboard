@@ -46,7 +46,7 @@ router.get('/avea.php', function(req, res){
         else{
           // if exists then set data to current scanned data
           aWss.clients.forEach((client) => {
-            client.send({
+            client.send(JSON.stringify({
               hmi: {
                 name: rows[0].name,
                 date: date,
@@ -55,7 +55,7 @@ router.get('/avea.php', function(req, res){
                 card_no: req.query.code,
               },
               device: res.locals.device,
-            });
+            }));
           });
         }
       })
@@ -90,7 +90,7 @@ router.get('/avea.php', function(req, res){
         else{
           // if exists then set data to current scanned data
           aWss.clients.forEach((client) => {
-            client.send({
+            client.send(JSON.stringify({
               hmi: {
                 name: rows[0].name,
                 date: date,
@@ -99,7 +99,7 @@ router.get('/avea.php', function(req, res){
                 card_no: req.query.code,
               },
               device: res.locals.device,
-            });
+            }));
           });
         }
       })
