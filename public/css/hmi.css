@@ -29,3 +29,10 @@
     padding-left: 2px;
     padding-right: 2px;
 }
+
+.btn-success:hover,.btn-success:focus,.btn-success:active, 
+.btn-success:active:focus:not(:disabled):not(.disabled),
+.btn:focus, .btn:active, .btn:hover{
+    box-shadow: none!important;
+    outline: 0;
+}
