@@ -44,21 +44,10 @@ npm install
 ### Commissioning
 
 ```
-Flash SD card with image located in repository releases
-Ensure tagboard launches on boot - add crontab job to launch tagboard.sh on boot
-```
+Flash SD card with image located in repository [Here](https://github.com/MineARC/tagboard/releases)
+Ensure tagboard launches on boot - if fails add crontab job to launch tagboard.sh on boot
 
-### HMI Image
-```
-Remove cursor
-    - sudo apt-get install unclutter
-    - unclutter -idle 0.1 -root
-    - in crontab -e @reboot unclutter -idle 0
-
-Remove screen flickering
-    - sudo apt-get install cvt
-    - create modeline with cvt 1024 600 75
-    - create /etc/X11/xorg.conf.d/10-monitor.conf using the modeline. Example [Here](https://bbs.archlinux.org/viewtopic.php?id=217719)
+Configure IP address of sentinel server in /opt/tagboard/database.js
 ```
 
 ### Database
@@ -75,6 +64,21 @@ Remove screen flickering
 Errors running bash files (tagboard.sh and firefox.sh)
     - clear non linux characters with sed command
     - sed -i 's/\r$//' filename
+
+Remove cursor
+    - sudo apt-get install unclutter
+    - unclutter -idle 0.1 -root
+    - in crontab -e @reboot unclutter -idle 0
+
+Remove screen flickering
+    - sudo apt-get install cvt
+    - create modeline with cvt 1024 600 75
+    - create /etc/X11/xorg.conf.d/10-monitor.conf using the modeline. Example [Here](https://bbs.archlinux.org/viewtopic.php?id=217719)
+
+Randomised interface names
+    - mask config file with symlink to /dev/null
+    - sudo rm /lib/udev/rules.d/80-net-setup-link.rules
+    - sudo ln -s /dev/null /lib/udev/rules.d/80-net-setup-link.rules
 ```
 
 ## Authors
