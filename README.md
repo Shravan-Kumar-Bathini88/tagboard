@@ -47,7 +47,10 @@ npm install
 Flash SD card with image located in repository [Here](https://github.com/MineARC/tagboard/releases)
 Ensure tagboard launches on boot - if fails add crontab job to launch tagboard.sh on boot
 
+Plug keyboard into hmi and press alt-tab to switch to terminal
 Configure IP address of sentinel server in /opt/tagboard/database.js
+
+Hmi can also be accessed via ssh. Login: root Password: Guardian1
 ```
 
 ### Database
