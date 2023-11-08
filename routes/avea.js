@@ -32,32 +32,21 @@ router.get('/avea.php', function(req, res){
       .join('people', 'cards.person', 'people.id')
       .where('cards.code', req.query.uid)
       .then((rows) => {
-        if(rows.length < 1){
-          console.log("Card does not exist in register");
 
-          // update new card table to allow easy registration of card
-          database('new_card')
-          .insert({ id: 1, code: req.query.uid, hmi: res.locals.device.name })
-          .onConflict('id')
-          .merge()
-          .catch(console.log);
-
-        }
-        else{
-          // if exists then set data to current scanned data
-          aWss.clients.forEach((client) => {
-            client.send(JSON.stringify({
-              hmi: {
-                name: rows[0].name,
-                date: date,
-                time: time,
-                tag_in: rows[0].zone,
-                card_no: req.query.uid,
-              },
-              device: res.locals.device,
-            }));
-          });
-        }
+        // if exists then set data to current scanned data
+        aWss.clients.forEach((client) => {
+          client.send(JSON.stringify({
+            hmi: {
+              name: rows.length > 0 ? rows[0].name : '',
+              date: date,
+              time: time,
+              tag_in: rows.length > 0 ? rows[0].zone : null,
+              card_no: req.query.uid,
+            },
+            device: res.locals.device,
+          }));
+        });
+      
       })
       .catch(console.log)
       .then(() => {res.send(avea_cmd)});         
@@ -76,32 +65,21 @@ router.get('/avea.php', function(req, res){
       .join('people', 'cards.person', 'people.id')
       .where('cards.code', req.query.code)
       .then((rows) => {
-        if(rows.length < 1){
-          console.log("Card does not exist in register");
 
-          // update new card table to allow easy registration of card
-          database('new_card')
-          .insert({ id: 1, code: req.query.code, hmi: res.locals.device.name })
-          .onConflict('id')
-          .merge()
-          .catch(console.log);
-
-        }
-        else{
           // if exists then set data to current scanned data
           aWss.clients.forEach((client) => {
             client.send(JSON.stringify({
               hmi: {
-                name: rows[0].name,
+                name: rows.length > 0 ? rows[0].name : '',
                 date: date,
                 time: time,
-                tag_in: rows[0].zone,
+                tag_in: rows.length > 0 ? rows[0].zone : null,
                 card_no: req.query.code,
               },
               device: res.locals.device,
             }));
           });
-        }
+        
       })
       .catch(console.log)
       .then(() => {res.send(avea_cmd)});     

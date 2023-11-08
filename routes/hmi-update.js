@@ -24,7 +24,13 @@ router.post('/tag_on', function(req, res){
       var skipped = false;
 
       if(rows.length === 0){
-        // card not found
+        // update new card table to allow easy registration of card
+        knex('new_card')
+        .insert({ id: 1, code: req.body.card_no, hmi: res.locals.device.name })
+        .onConflict('id')
+        .merge()
+        .catch(console.log);
+
         res.status(404).send('Card Not Found');
         return;
       }
@@ -99,11 +105,11 @@ router.post('/tag_on', function(req, res){
                 })
                 .catch(console.log);
             })
-            .catch(() => { res.status(500).send('Unknown Asset Code'); return; });
+            .catch((err) => { res.status(500).send('Unknown Asset Code'); console.log(err); return; });
         }
       }
     })
-    .catch(() => { res.status(500).send('Database Error'); return; });
+    .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
 });
 
 module.exports = router;
