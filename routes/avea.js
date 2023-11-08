@@ -52,7 +52,7 @@ router.get('/avea.php', function(req, res){
                 date: date,
                 time: time,
                 tag_in: rows[0].zone,
-                card_no: req.query.code,
+                card_no: req.query.uid,
               },
               device: res.locals.device,
             }));
