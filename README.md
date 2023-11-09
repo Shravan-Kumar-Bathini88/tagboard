@@ -51,6 +51,10 @@ Plug keyboard into hmi and press alt-tab to switch to terminal
 Configure IP address of sentinel server in /opt/tagboard/database.js
 Power cycle hmi
 
+Update application with:
+    - git pull
+    - npm install
+
 Hmi can also be accessed via ssh. Login: root Password: Guardian1
 ```
 
