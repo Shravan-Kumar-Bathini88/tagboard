@@ -80,14 +80,50 @@ router.post('/tag_on', function(req, res){
               .catch(console.log);
           }
 
-          // update card with new zone
-          knex('cards')
+          // only update assigned asset if entered
+          if(req.body.device) {
+            // clearthe device from any other cards
+            knex('cards')
+            .where('asset_code', req.body.device)
+            .update({
+              asset_code: null,
+            })
+            .then(() => {
+              // update card with new zone
+              knex('cards')
+              .where('code', req.body.card_no)
+              .update({
+                zone: newZone,
+                chamber: null,
+                asset_code: req.body.device,
+                timestamp: knex.fn.now(),
+              })
+              .then(() => {
+                // update card history
+                knex('card_history')
+                  .insert({
+                    name: rows[0].name,
+                    zone: newZone,
+                    device_code: req.body.device,
+                    timestamp: knex.fn.now(),
+                  })
+                  .then(() => {
+                    res.status(200).send('Tag Success');
+                    return;
+                  })
+                  .catch(console.log);
+              })
+              .catch(console.log);
+            })
+            .catch((err) => { res.status(500).send('Unknown Asset Code'); console.log(err); return; });
+          }
+          else {
+            // update card with new zone
+            knex('cards')
             .where('code', req.body.card_no)
             .update({
               zone: newZone,
               chamber: null,
-              // if asset code was provided then assign that asset to the card
-              asset_code: (req.body.device ? req.body.device : null),
               timestamp: knex.fn.now(),
             })
             .then(() => {
@@ -96,7 +132,6 @@ router.post('/tag_on', function(req, res){
                 .insert({
                   name: rows[0].name,
                   zone: newZone,
-                  device_code: null,
                   timestamp: knex.fn.now(),
                 })
                 .then(() => {
@@ -106,6 +141,8 @@ router.post('/tag_on', function(req, res){
                 .catch(console.log);
             })
             .catch((err) => { res.status(500).send('Unknown Asset Code'); console.log(err); return; });
+          }
+
         }
       }
     })
