@@ -72,6 +72,7 @@ Hmi can also be accessed via ssh. Login: root Password: Guardian1
 Errors running bash files (tagboard.sh and firefox.sh)
     - clear non linux characters with sed command
     - sed -i 's/\r$//' filename
+    - check executable flag on files
 
 Remove cursor
     - sudo apt-get install unclutter
