@@ -8,7 +8,7 @@ block styles
 block content
   .row.mt-1.mx-5
     .col#dash
-      .card.mb-2
+      .card.mb-2#scroll(data-scroll = device.scroll)
         for zone in zones
           .card-header.bg-success.py-0.pl-0(id ='zoneCollapse'+zone.id type='button' data-zone=zone.id)
             h3.card-title.text-white.mr-auto.my-auto(style='background-color: '+zone.colour+';' )= zone.name
@@ -37,7 +37,6 @@ block content
 
 block scripts
   script(type="text/javascript", src='/js/toastify.js')
-  script(src='/js/dashboard.js')
   script(src='/js/splash.js')
   script(src='/js/jquery.timeago.js')
   script(src='/jquery/js/jquery.editable.min.js')
