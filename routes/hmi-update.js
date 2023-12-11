@@ -46,15 +46,21 @@ router.post('/tag_on', function(req, res){
         if(rows[0].tag_in == res.locals.device.zoneOne){
           // flip zone to the first zone - this is also the default zone
           newZone = res.locals.device.zoneTwo;
+          newZoneName = res.locals.device.zoneTwoName;
+          newZoneColour = res.locals.device.zoneTwoColour;
         }
         else if(rows[0].tag_in == res.locals.device.zoneTwo){
           // flip zone to the second zone
           newZone = res.locals.device.zoneOne;
+          newZoneName = res.locals.device.zoneOneName;
+          newZoneColour = res.locals.device.zoneOneColour;
         }
         else{
           // not tagged into either so tag into default and flag alert
           skipped = true;
           newZone = res.locals.device.zoneOne;
+          newZoneName = res.locals.device.zoneOneName;
+          newZoneColour = res.locals.device.zoneOneColour;
         }
 
         //check if newzone is full
@@ -103,7 +109,9 @@ router.post('/tag_on', function(req, res){
                 knex('card_history')
                   .insert({
                     name: rows[0].name,
-                    zone: newZone,
+                    zone: newZoneName,
+                    chamber: null,
+                    colour: newZoneColour,
                     device_code: req.body.device,
                     timestamp: knex.fn.now(),
                   })
@@ -131,7 +139,9 @@ router.post('/tag_on', function(req, res){
               knex('card_history')
                 .insert({
                   name: rows[0].name,
-                  zone: newZone,
+                  zone: newZoneName,
+                  chamber: null,
+                  colour: newZoneColour,
                   timestamp: knex.fn.now(),
                 })
                 .then(() => {
