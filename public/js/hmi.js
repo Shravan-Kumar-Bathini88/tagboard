@@ -32,7 +32,7 @@ function connect() {
     }
 
     socket.onclose = function(event) {
-        connect();
+        setTimeout(connect(), 500);
     }
 }
 
