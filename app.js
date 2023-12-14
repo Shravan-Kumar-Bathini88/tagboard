@@ -57,19 +57,37 @@ try{
 
 setInterval(() => {
 
+  // change to not use on conflict
   knex('hmis')
-        .insert({
-          id: HMI_ID,
-          name: 'HMI ' + HMI_ID,
-          modified: knex.fn.now(),
-        })
-        .onConflict('id')
-        .merge('modified')
-        .then(() => {
-          console.log('HMI ID updated');
-        })
-        .catch(console.log);
-
+    .select('*')
+    .where('id', HMI_ID)
+    .then((rows) => {
+      if(rows.length == 0) {
+        knex('hmis')
+          .insert({
+            id: HMI_ID,
+            name: 'HMI ' + HMI_ID,
+            modified: knex.fn.now(),
+          })
+          .then(() => {
+            console.log('HMI ID updated');
+          })
+          .catch(console.log);
+      }
+      else {
+        knex('hmis')
+          .where('id', HMI_ID)
+          .update({
+            name: 'HMI ' + HMI_ID,
+            modified: knex.fn.now(),
+          })
+          .then(() => {
+            console.log('HMI ID updated');
+          })
+          .catch(console.log);
+      }
+    })
+    .catch(console.log);
 }, 60000);
 
 var i18n = require('i18n');

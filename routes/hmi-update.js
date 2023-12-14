@@ -26,10 +26,22 @@ router.post('/tag_on', function(req, res){
       if(rows.length === 0){
         // update new card table to allow easy registration of card
         knex('new_card')
-        .insert({ id: 1, code: req.body.card_no, hmi: res.locals.device.name })
-        .onConflict('id')
-        .merge()
-        .catch(console.log);
+          .select('*')
+          .where('id', 1)
+          .then((rows) => {
+            if(rows.length === 0){
+              knex('new_card')
+                .insert({ id: 1, code: req.body.card_no, hmi: res.locals.device.name })
+                .catch(console.log);
+            }
+            else{
+              knex('new_card')
+                .where('id', 1)
+                .update({ code: req.body.card_no, hmi: res.locals.device.name })
+                .catch(console.log);
+            }
+          })
+          .catch(console.log);
 
         res.status(404).send('Card Not Found');
         return;
@@ -77,11 +89,33 @@ router.post('/tag_on', function(req, res){
         else {
           if(skipped) {
             knex('alerts')
-              .insert({ code: 'TAG ' + rows[0].id, label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName, state: 0, modified: knex.fn.now() })
-              .onConflict('code')
-              .merge()
-              .then(() => {
-                console.log('Alert added');
+              .select('*')
+              .where('code', 'TAG ' + rows[0].id)
+              .then((rows) => {
+                if(rows.length === 0){
+                  // insert alert
+                  knex('alerts')
+                    .insert({ code: 'TAG ' + rows[0].id, 
+                              label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName, 
+                              state: 0, modified: knex.fn.now() 
+                            })
+                    .then(() => {
+                      console.log('Alert added');
+                    })
+                    .catch(console.log);
+                }
+                else {
+                  // update alert
+                  knex('alerts')
+                    .where('code', 'TAG ' + rows[0].id)
+                    .update({ label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName, 
+                              state: 0, modified: knex.fn.now() 
+                            })
+                    .then(() => {
+                      console.log('Alert updated');
+                    })
+                    .catch(console.log);
+                }
               })
               .catch(console.log);
           }
