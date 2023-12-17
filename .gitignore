@@ -2,6 +2,9 @@
 # ignore generated id files
 hmi_id.txt
 
+# ignore non-default database files
+database.js
+
 # Logs
 logs
 *.log
