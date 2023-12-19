@@ -48,7 +48,8 @@ Flash SD card with image located in repository [Here](https://github.com/MineARC
 Ensure tagboard launches on boot - if fails add crontab job to launch tagboard.sh on boot
 
 Plug keyboard into hmi and press alt-tab to switch to terminal
-Configure IP address of sentinel server in /opt/tagboard/database.js
+Move matching type database default database.js to /opt/tagboard/database.js
+Configure IP address and credentials of sentinel server in /opt/tagboard/database.js
 Power cycle hmi
 
 Update application with:

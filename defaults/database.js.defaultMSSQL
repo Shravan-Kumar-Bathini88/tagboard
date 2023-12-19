@@ -3,7 +3,7 @@ const knex =
     client: 'mssql',
     connection: {
       host: 'localhost',
-      port: 53283,
+      port: 1433,
       user: 'guardian',
       password: 'Guardian1',
       database: 'sentinel'
