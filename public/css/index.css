@@ -3,7 +3,7 @@
     background-color: #DC143C; /* Green */
 }
 
-#manual_tag_off:hover{
+#manual_zone:hover{
   background-color: #DC143C; /* Green */
 }
 
@@ -35,11 +35,11 @@
     color: white;
 }
 
-#tagged_in{
+#tagged_off{
     background-color:#FF0000;
 }
 
-#tagged_off{
+#tagged_in{
     background-color:#008000;
 }
 
@@ -49,27 +49,27 @@
     padding: 15px 32px;
     text-align: center;
     text-decoration: none;
-    display: inline-block;
     font-size: 16px;
     width: 20%;
     background-color: #4CAF50;
-    margin-left: 80%;
-    margin-top: 1%;
+    margin-left: 10%;
+    margin-top: 5%;
     font-weight: bold
   }
 
-  #manual_tag_off{
+  #manual_zone{
     border: none;
     color: black;
     padding: 15px 32px;
     text-align: center;
     text-decoration: none;
-    display: inline-block;
+    flex-direction: row;
+    align-items: center;
     font-size: 16px;
     width: 20%;
     background-color: #4CAF50;
-    margin-left: 80%;
-    margin-top: 1%;
+    margin-left: 10%;
+    margin-top: 5%;
     font-weight: bold
   }
 
@@ -79,11 +79,12 @@
     padding: 15px 32px;
     text-align: center;
     text-decoration: none;
-    display: inline-block;
+    flex-direction: row;
+    align-items: end;
     font-size: 16px;
     width: 20%;
     background-color: #4CAF50;
-    margin-left: 80%;
-    margin-top: 1%;
+    margin-left: 10%;
+    margin-top: 5%;
     font-weight: bold
   }

@@ -1,0 +1,44 @@
+extends splashLayout
+
+block styles
+  - title = __('Zone')
+  link(rel='stylesheet' type='text/css' href='/css/dashboard.css')
+  link(rel="stylesheet" type="text/css" href="/css/toastify.css")
+
+block content
+  .row.mt-1.mx-5
+    .col#dash
+      .card.mb-2#scroll(data-scroll = device.scroll)
+        for zone in zones
+          .card-header.bg-success.py-0.pl-0(id ='zoneCollapse'+zone.id type='button' data-zone=zone.id)
+            h3.card-title.text-white.mr-auto.my-auto(style='background-color: '+zone.colour+';' )= zone.name
+            if(zone.size >= 0 && zone.size != null) 
+              h5.text-white.bold.mr-5= "Capacity: " + zoneCardCount[zone.id] + '/' + zone.size
+          div(id = "collapseZone"+zone.id)
+            .card-body
+              div.card-text
+                div.node
+                  div.device#device
+                    each item in register ? register : []
+                      if(item.tag_zone == zone.id)
+                        .col-12
+                          .row#device-row.device-row
+                            .col
+                              h5.text-black.editable= item.name ? item.name : "-"
+                            .col 
+                              h5.text-black.editable= item.job ? item.job : "-"
+                            .col
+                              if(item.timestamp)
+                                //- adjust for UTC time because of MySQL horrible timekeeping format (sometimes auto adjusting for timezone, sometimes not) 
+                                //- h5.text-black.editable #[time.timeago(datetime=new Date(item.card_timestamp + ' UTC').toISOString())]
+                                h5.text-black.editable #[time.timeago(datetime=new Date(item.timestamp).toISOString())]
+                              else
+                                h5.text-black.editable= "-"
+
+block scripts
+  script(type="text/javascript", src='/js/toastify.js')
+  script(src='/js/splash.js')
+  script(src='/js/jquery.timeago.js')
+  script(src='/jquery/js/jquery.editable.min.js')
+  script(src='/jquery/js/jquery.scrollTo.min.js')
+  

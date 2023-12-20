@@ -1,12 +1,10 @@
 var express = require('express');
 var router = express.Router();
-var database = require('../database');
 
 /* GET users listing. */
-router.get('/', function(req, res, next) { res.json({details : res.locals.hmi}); });
+// router.get('/', function(req, res, next) { res.json({hmi: hmi, device: res.locals.device}); });
 
-router.get('/swipe-card', function(req, res, next){ res.json({card_details: res.locals.card_details});});
-
-
-
+// provide register data through websocket
+router.ws('/', (ws, req) => {});
+  
 module.exports = router;

@@ -1,0 +1,59 @@
+.card-header {
+  background-color: rgb(228, 225, 225);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+}
+
+.card-title {
+  margin: 0%;
+  padding-left: 3%;
+  padding-right: 3%;
+  padding-bottom: 15px;
+  padding-top: 15px;
+}
+
+.node {
+  width: 100%;
+  padding: 10px;
+}
+
+.device {
+  width: 100%;
+  background-color: rgb(228, 225, 225);
+  
+}
+
+.device-row {
+  display: flex;
+  align-items: center;
+  padding-top: 5px;
+}
+
+.chamber {
+  width: 100%;
+  background-color: rgb(228, 225, 225);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  padding-right: 5%;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.con-btn {
+  Margin: 0.5%;
+  font-size: large;
+  max-width: 25%;
+}
+
+[aria-expanded="true"] .fa-angle-down, 
+[aria-expanded="false"] .fa-angle-up {
+    display:none;
+}
+
+a#tracking-pop {
+  text-decoration: none;
+}

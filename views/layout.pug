@@ -4,18 +4,20 @@ html(lang='en')
     link(rel='stylesheet' type='text/css' href='/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet' type='text/css' href='/bootstrap4-toggle/css/bootstrap4-toggle.min.css')
     link(rel='stylesheet' type='text/css' href='/css/layout.css')
+    link(rel='stylesheet' type='text/css' href='/keyboard/css/keyboard.min.css')
     block styles
 
     header
       .container
         nav.navbar.fixed-top.bg-success
-          a.navbar-brand(href='../')
-            img.mr-1.d-inline-block.align-top(src='/images/logo-s.png')
+          a.navbar-brand(href='#')
+            img.mr-1.d-inline-block.align-top(src='/images/logo-white.png')
+          h5.text-white.m-0= "HMI " + hmi_id
 
-    block main
     main
       .container
         block content
+        block main
 
     footer
       block footer
@@ -28,34 +30,20 @@ html(lang='en')
     script(src='/bootstrap/js/bootstrap.min.js')
     script(src='/bootstrap4-toggle/js/bootstrap4-toggle.min.js')
     script(src='/twemoji/twemoji.min.js')
-    if(isLocal)
-      script(src='/keyboard/js/jquery.keyboard.js')
-      script.
-        $('.kb-num').keyboard({
-          language: '#{locale}',
-          layout: 'custom',
-          customLayout: { 'normal': ['7 8 9', '4 5 6', '1 2 3', '{empty} 0 {dec}', '{bksp} {accept}'] },
-          caretToEnd: true,
-          keyBinding : 'mousedown',
-          css: {
-            input: 'form-control',
-            container: 'jumbotron',
-            buttonDefault: 'btn btn-lg ',
-            buttonAction: 'btn-primary',
-            buttonDisabled: 'disabled',
-        }});
-      script.
-        $('.kb-text').keyboard({
-          language: '#{locale}',
-          layout: 'qwerty',
-          caretToEnd: true,
-          keyBinding: 'mousedown',
-          css: {
-            input: 'form-control',
-            container: 'jumbotron',
-            buttonDefault: 'btn btn-lg ',
-            buttonAction: 'btn-primary',
-            buttonDisabled: 'disabled',
-        }});
+    script(src='/keyboard/js/jquery.keyboard.js')
+    script.
+      $('.kb-num').keyboard({
+        language: '#{locale}',
+        layout: 'custom',
+        customLayout: { 'normal': ['7 8 9', '4 5 6', '1 2 3', '{empty} 0 {empty}'] },
+        caretToEnd: true,
+        keyBinding : 'mousedown',
+        css: {
+          input: 'form-control',
+          container: 'jumbotron',
+          buttonDefault: 'btn btn-lg ',
+          buttonAction: 'btn-primary',
+          buttonDisabled: 'disabled',
+      }});
  
     block scripts

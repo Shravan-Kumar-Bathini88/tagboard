@@ -1,0 +1,23 @@
+extends layout 
+
+block styles
+  link(rel='stylesheet' type='text/css' href='/css/login.css')
+  - title = __('Login')
+
+block content
+  div#login
+    .row 
+      .col-12.input-group 
+        .input-group-prepend
+          span.input-group-text #{__('Email')}:
+        input#userInput.form-control(type='user', maxLength='100')
+    .row
+      .col-12.input-group 
+        .input-group-prepend
+          span.input-group-text #{__('Password')}:
+        input#passInput.form-control(type='password', maxLength='100')
+    .row
+      button#confirmBtn.btn.btn-success.btn-block Confirm
+
+block scripts
+  script(src='/js/login.js')

@@ -41,15 +41,6 @@ span.badge {
 
 main {
   margin-top: 84px;
-  margin-right: 244px;
-}
-
-.sidebar {
-  margin-top: 84px;
-  height: calc(100vh - 84px);
-  width: 244px;
-  right: 0;
-  top: 0;
 }
 
 a.navbar-brand>img {

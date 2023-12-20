@@ -1,0 +1,118 @@
+var express = require('express');
+var database = require('../database');
+var router = express.Router();
+
+var appWs = require('../app').appWs;
+var aWss = appWs.getWss('/api');
+
+var _card_no = -1;
+
+// check php message from avea card reader
+router.get('/avea.php', function(req, res){
+  is_exist = false;
+
+  console.log(req.query);
+  
+  // Configure current time string
+  let now = new Date();
+  let date = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
+  var time = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
+
+  // if message is a read card then check if card exists in database
+  if(req.query.cmd == 'CO'){
+    // format card number
+    //var rec_no = req.query.recno;
+    var avea_cmd = '<html><body><AVEA>BEEP=1</AVEA></body></html>';
+    
+    _card_no = req.query.uid;
+
+    // check status of card in database
+    database('cards')
+      .select('cards.*', 'people.name')
+      .join('people', 'cards.person', 'people.id')
+      .where('cards.code', req.query.uid)
+      .then((rows) => {
+
+        // if exists then set data to current scanned data
+        aWss.clients.forEach((client) => {
+          client.send(JSON.stringify({
+            hmi: {
+              name: rows.length > 0 ? rows[0].name : '',
+              date: date,
+              time: time,
+              tag_in: rows.length > 0 ? rows[0].zone : null,
+              card_no: req.query.uid,
+            },
+            device: res.locals.device,
+          }));
+        });
+      
+      })
+      .catch(console.log)
+      .then(() => {res.send(avea_cmd)});         
+  }
+  // older version of card reader
+  else if(req.query.cmd == 'REC') {
+    // format card number
+    var rec_no = req.query.recno;
+    var avea_cmd = '<AVEA>REC_DEL='+zeroFill(Number(rec_no).toString(16), 4)+'</AVEA>';
+    
+    _card_no = req.query.code;
+
+    // check status of card in database
+    database('cards')
+      .select('cards.*', 'people.name')
+      .join('people', 'cards.person', 'people.id')
+      .where('cards.code', req.query.code)
+      .then((rows) => {
+
+          // if exists then set data to current scanned data
+          aWss.clients.forEach((client) => {
+            client.send(JSON.stringify({
+              hmi: {
+                name: rows.length > 0 ? rows[0].name : '',
+                date: date,
+                time: time,
+                tag_in: rows.length > 0 ? rows[0].zone : null,
+                card_no: req.query.code,
+              },
+              device: res.locals.device,
+            }));
+          });
+        
+      })
+      .catch(console.log)
+      .then(() => {res.send(avea_cmd)});     
+  }
+  // does something ?
+  else if(req.query.cmd == 'PU'){
+    var d = new Date;
+    var d_str = d.getFullYear()+'-'+(zeroFill(d.getMonth()+1, 2))+'-'+zeroFill(d.getDate(), 2)+' '+zeroFill(d.getHours(), 2)+':'
+                +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
+    console.log(d_str);
+    res.send('<html><body><AVEA>MKEY=AD3F7D3F7D3F7MREAD=A04MAUTH=1</AVEA></body></html>');
+    //res.send('<AVEA>WS=172.020.192.065IP=192.168.001.220GW=172.020.192.001</AVEA>');
+    //res.send('<AVEA>EXT=5</AVEA>');
+    //res.send('<AVEA>WS=172.020.192.065</AVEA>');
+    //res.send('<AVEA>PT=00024</AVEA>');
+  }
+  /*else if(req.query.cmd == 'HB'){
+    if(req.query.dhcp == 1){
+      res.send('<AVEA>HB=0000</AVEA>');
+    }
+  }*/
+});
+  
+  function zeroFill( number, width )
+  {
+    width -= number.toString().length;
+    if ( width > 0 )
+    {
+      return new Array( width + (/\./.test( number ) ? 2 : 1) ).join( '0' ) + number;
+    }
+    return number + ""; // always return a string
+  }
+  
+  module.exports  = router;
+  
+  

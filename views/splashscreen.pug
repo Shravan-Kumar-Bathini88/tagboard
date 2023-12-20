@@ -1,0 +1,71 @@
+extends splashLayout
+
+block styles
+  - title = __('Zone')
+  link(rel='stylesheet' type='text/css' href='/css/dashboard.css')
+  link(rel="stylesheet" type="text/css" href="/css/toastify.css")
+
+block content
+  .row.mt-1.mx-1
+    .col#dash
+      .row
+        .col
+          .card.mb-2#scroll(data-scroll = device.scroll)
+            if(device.zoneOne)
+              .card-header.bg-success.py-0.pl-0(id ='zoneCollapse'+device.zoneOne type='button' data-zone=device.zoneOne)
+                h3.card-title.text-white.mr-auto.my-auto(style='background-color: '+device.zoneOneColour+';' )= device.zoneOneName
+                if(device.zoneOneSize >= 0 && device.zoneOneSize != null)
+                  h5.text-white.bold.mr-5= "Capacity: " + zoneCounts.one + '/' + device.zoneOneSize
+              div(id = "collapseZone"+device.zoneOne)
+                .card-body
+                  div.card-text
+                    div.node
+                      div.device#device
+                        each item in registerOne ? registerOne : []
+                          .col-12
+                            .row#device-row.device-row
+                              .col
+                                h5.text-black.editable= item.name ? item.name : "-"
+                              .col 
+                                h5.text-black.editable= item.job ? item.job : "-"
+                              .col
+                                if(item.timestamp)
+                                  //- adjust for UTC time because of MySQL horrible timekeeping format (sometimes auto adjusting for timezone, sometimes not) 
+                                  //- h5.text-black.editable #[time.timeago(datetime=new Date(item.card_timestamp + ' UTC').toISOString())]
+                                  h5.text-black.editable #[time.timeago(datetime=new Date(item.timestamp).toISOString())]
+                                else
+                                  h5.text-black.editable= "-"
+        .col
+          .card.mb-2
+            if(device.zoneTwo)
+              .card-header.bg-success.py-0.pl-0(id ='zoneCollapse'+device.zoneTwo type='button' data-zone=device.zoneTwo)
+                h3.card-title.text-white.mr-auto.my-auto(style='background-color: '+device.zoneTwoColour+';' )= device.zoneTwoName
+                if(device.zoneTwoSize >= 0 && device.zoneTwoSize != null)
+                  h5.text-white.bold.mr-5= "Capacity: " + zoneCounts.two + '/' + device.zoneTwoSize
+              div(id = "collapseZone"+device.zoneTwo)
+                .card-body
+                  div.card-text
+                    div.node
+                      div.device#device
+                        each item in registerTwo ? registerTwo : []
+                          .col-12
+                            .row#device-row.device-row
+                              .col
+                                h5.text-black.editable= item.name ? item.name : "-"
+                              .col 
+                                h5.text-black.editable= item.job ? item.job : "-"
+                              .col
+                                if(item.timestamp)
+                                  //- adjust for UTC time because of MySQL horrible timekeeping format (sometimes auto adjusting for timezone, sometimes not) 
+                                  //- h5.text-black.editable #[time.timeago(datetime=new Date(item.card_timestamp + ' UTC').toISOString())]
+                                  h5.text-black.editable #[time.timeago(datetime=new Date(item.timestamp).toISOString())]
+                                else
+                                  h5.text-black.editable= "-"
+
+block scripts
+  script(type="text/javascript", src='/js/toastify.js')
+  script(src='/js/splash.js')
+  script(src='/js/jquery.timeago.js')
+  script(src='/jquery/js/jquery.editable.min.js')
+  script(src='/jquery/js/jquery.scrollTo.min.js')
+  

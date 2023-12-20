@@ -1,0 +1,13 @@
+const knex = 
+  require('knex')({
+    client: 'mssql',
+    connection: {
+      host: 'localhost',
+      port: 1433,
+      user: 'guardian',
+      password: 'Guardian1',
+      database: 'sentinel'
+    }
+});
+
+module.exports = knex;
