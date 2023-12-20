@@ -76,12 +76,12 @@ router.post('/tag_on', function(req, res){
         }
 
         //check if newzone is full
-        if(newZone == res.locals.device.zoneOne && res.locals.zoneCounts.one >= res.locals.device.zoneOneSize) {
+        if(newZone == res.locals.device.zoneOne && (res.locals.device.zoneOneSize ? res.locals.zoneCounts.one >= res.locals.device.zoneOneSize : false)) {
           // zone one is full
           res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneOneName + ' Is At Capacity');
           return;
         }
-        else if(newZone == res.locals.device.zoneTwo && res.locals.device.zoneTwoFull) {
+        else if(newZone == res.locals.device.zoneTwo && (res.locals.device.zoneTwoSize ? res.locals.zoneCounts.two >= res.locals.device.zoneTwoSize : false)) {
           // zone two is full
           res.status(401).send('Zone Entry Failed\n   ' + res.locals.device.zoneTwoName + ' Is At Capacity');
           return;

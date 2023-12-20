@@ -90,7 +90,7 @@ router.get('/avea.php', function(req, res){
     var d_str = d.getFullYear()+'-'+(zeroFill(d.getMonth()+1, 2))+'-'+zeroFill(d.getDate(), 2)+' '+zeroFill(d.getHours(), 2)+':'
                 +zeroFill(d.getMinutes(), 2)+':'+zeroFill(d.getSeconds(), 2);
     console.log(d_str);
-    //res.send('<html><body><AVEA>MKEY=AD3F7D3F7D3F7MREAD=A04MAUTH=1</AVEA></body></html>');
+    res.send('<html><body><AVEA>MKEY=AD3F7D3F7D3F7MREAD=A04MAUTH=1</AVEA></body></html>');
     //res.send('<AVEA>WS=172.020.192.065IP=192.168.001.220GW=172.020.192.001</AVEA>');
     //res.send('<AVEA>EXT=5</AVEA>');
     //res.send('<AVEA>WS=172.020.192.065</AVEA>');
