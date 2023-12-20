@@ -57,19 +57,37 @@ try{
 
 setInterval(() => {
 
+  // change to not use on conflict
   knex('hmis')
-        .insert({
-          id: HMI_ID,
-          name: 'HMI ' + HMI_ID,
-          modified: knex.fn.now(),
-        })
-        .onConflict('id')
-        .merge('modified')
-        .then(() => {
-          console.log('HMI ID updated');
-        })
-        .catch(console.log);
-
+    .select('*')
+    .where('id', HMI_ID)
+    .then((rows) => {
+      if(rows.length == 0) {
+        knex('hmis')
+          .insert({
+            id: HMI_ID,
+            name: 'HMI ' + HMI_ID,
+            modified: knex.fn.now(),
+          })
+          .then(() => {
+            console.log('HMI ID updated');
+          })
+          .catch(console.log);
+      }
+      else {
+        knex('hmis')
+          .where('id', HMI_ID)
+          .update({
+            name: 'HMI ' + HMI_ID,
+            modified: knex.fn.now(),
+          })
+          .then(() => {
+            console.log('HMI ID updated');
+          })
+          .catch(console.log);
+      }
+    })
+    .catch(console.log);
 }, 60000);
 
 var i18n = require('i18n');
@@ -145,6 +163,17 @@ app.use('*', (req, res, next) =>{
     .catch(console.log)
 });
 
+// grab zones list for splashscreens
+app.use('', (req, res, next) => {
+  knex('zones')
+  .select('*')
+  .then(results => {
+    res.locals.zones = results;
+    next();
+  })
+  .catch(console.log);
+});
+
 // grab register data for splashscreens
 app.use('', (req, res, next) => {
   knex('cards AS c')
@@ -159,48 +188,29 @@ app.use('', (req, res, next) => {
     'ch.name AS chamber_name',
     'ch.zone AS zone',
   ])
-  .where('c.zone', res.locals.device.zoneOne)
+  .orderBy('c.timestamp', 'desc')
   .innerJoin('people AS p', 'c.person', 'p.id')
   .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
   .then(results => {
-    res.locals.registerOne = results;
+    res.locals.register = results;
+    
+    res.locals.zoneCardCount = [];
+    res.locals.registerOne = [];
+    res.locals.registerTwo = [];
+    for(var i = 0; i < res.locals.zones.length; i++) {
+      res.locals.zoneCardCount[res.locals.zones[i].id] = 0;
+    }
+    for(var i = 0; i < results.length; i++) {
+      res.locals.zoneCardCount[results[i].tag_zone] += 1;
 
-    knex('cards AS c')
-      .select([
-        'c.code AS code',
-        'c.zone AS tag_zone',
-        'c.timestamp AS timestamp',
-        'p.id AS person',
-        'p.name AS name',
-        'p.job AS job',
-        'ch.id AS chamber',
-        'ch.name AS chamber_name',
-        'ch.zone AS zone',
-      ])
-      .where('c.zone', res.locals.device.zoneTwo)
-      .innerJoin('people AS p', 'c.person', 'p.id')
-      .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
-      .then(results => {
-        res.locals.registerTwo = results;
-        next();
-      })
-      .catch(console.log);
+      if(results[i].tag_zone == res.locals.device.zoneOne) {
+        res.locals.registerOne.push(results[i]);
+      }
+      if(results[i].tag_zone == res.locals.device.zoneTwo) {
+        res.locals.registerTwo.push(results[i]);
+      }
+    }
 
-  })
-  .catch(console.log);
-});
-
-// grab chambers list for splashscreens
-app.use('', (req, res, next) => {
-  knex('chambers')
-  .select([
-    'chambers.id AS id',
-    'chambers.name AS name',
-    'chambers.zone AS zone',
-  ])
-  .where('chambers.zone', res.locals.device.zoneOne)
-  .then(results => {
-    res.locals.chambers = results;
     next();
   })
   .catch(console.log);
