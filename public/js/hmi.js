@@ -16,10 +16,16 @@ function connect() {
         data = JSON.parse(event.data);
 
         // initiate a tag event
-        if(data.device.numpad)
-            numpad();
-        else
-            tagCard();
+        if(data.device.type == 'chamber') {
+            chamber();
+        }
+        else {
+            if(data.device.numpad)
+                numpad();
+            else
+                tagCard();
+        }
+        
     }
 
     socket.onerror = function(error) {
@@ -235,6 +241,61 @@ function hmi_update() {
     x[1].innerText = " ";
     x[2].innerText = "\nREADY";
     y[0].innerText = 'Please tap card to tag in/out';
+    $("body").removeClass('bg-success');
+    $("body").removeClass('bg-danger');
     $("body").addClass('bg-dark');   
 
+}
+
+function chamber() {
+    var x = document.getElementsByClassName("details");
+    var y = document.getElementsByClassName("alert");
+
+    // if a card has been scanned then post a chamber tag
+    $.post('tag_on', {card_no: data.hmi.card_no})
+        .done(() => {
+            // on a success display info on screen
+            x[0].innerText = "Name: " + data.hmi.name;
+            x[1].innerText = "Date: " + data.hmi.date;
+            x[2].innerText = "Time: " + data.hmi.time;
+
+            // info shown dependent on the config of the device
+            if(data.device.chamber){
+                y[0].innerText = "Tagged In: " + data.device.chamber;
+                $("body").removeClass('bg-dark');
+                $("body").addClass('bg-success');
+            }
+            else {
+                y[0].innerText = "Tagged Off: " + data.device.zoneOneName;
+                $("body").removeClass('bg-dark');
+                $("body").css('background-color', data.device.zoneOneColour);       
+            }
+            
+            // clear out scanned card data then call hmi_update again
+            clearTimeout(timeout_ret);
+            timeout_ret =setTimeout(function(){
+                hmi_update();
+            }, 2500);
+        })
+        .fail((res) => {
+            console.log(res.status + ' ' + res.responseText);
+            // on a fail display error message
+            Toastify({
+                text: res.responseText,
+                duration: 3000,
+                backgroundColor: "red",
+                position: "center",
+                style: { 
+                    padding: "40px",
+                    fontSize: "40px",
+                    textAlign: "center",
+                },
+            }).showToast();
+            
+            // clear out scanned card data then call hmi_update again
+            clearTimeout(timeout_ret);
+            timeout_ret =setTimeout(function(){
+                hmi_update();
+            }, 2500);
+        });
 }
