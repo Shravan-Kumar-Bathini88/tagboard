@@ -261,7 +261,7 @@ function chamber() {
 
             // info shown dependent on the config of the device
             if(data.device.chamber){
-                y[0].innerText = "Tagged In: " + data.device.chamber;
+                y[0].innerText = "Tagged In: " + data.device.chamberName;
                 $("body").removeClass('bg-dark');
                 $("body").addClass('bg-success');
             }

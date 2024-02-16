@@ -144,9 +144,11 @@ app.use('*', (req, res, next) =>{
       'z2.colour as zoneTwoColour',
       'z1.size as zoneOneSize',
       'z2.size as zoneTwoSize',
+      'ch.name AS chamberName',
     ]) 
     .leftJoin('zones as z1', 'hmis.zoneOne', 'z1.id')
     .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
+    .leftJoin('chambers as ch', 'hmis.chamber', 'ch.id')
     .where('hmis.id', HMI_ID)
     .then((rows) => {
 
