@@ -160,7 +160,10 @@ app.use('*', (req, res, next) =>{
 
           next();
     })
-    .catch(console.log)
+    .catch((err) => {
+      console.log(err);
+      next();
+    });
 });
 
 // grab zones list for splashscreens
@@ -171,7 +174,10 @@ app.use('', (req, res, next) => {
     res.locals.zones = results;
     next();
   })
-  .catch(console.log);
+  .catch((err) => {
+    console.log(err);
+    next();
+  });
 });
 
 // grab register data for splashscreens
@@ -213,7 +219,10 @@ app.use('', (req, res, next) => {
 
     next();
   })
-  .catch(console.log);
+  .catch((err) => {
+    console.log(err);
+    next();
+  });
 });
 
 // calculate number of people currently in the HMI zones
@@ -241,7 +250,10 @@ app.use('', (req, res, next) => {
       }
       next();
     })
-    .catch(console.log);
+    .catch((err) => {
+      console.log(err);
+      next();
+    });
 });
 
 //app.use('/', indexRouter);
