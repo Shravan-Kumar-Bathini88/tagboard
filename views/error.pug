@@ -8,3 +8,9 @@ block content
   .row
     .col.mt-2
       pre= message
+
+block scripts
+  script.
+    setInterval(() => {
+      window.location.reload()
+    }, 1000)

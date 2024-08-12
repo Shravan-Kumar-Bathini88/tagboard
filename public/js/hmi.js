@@ -1,6 +1,7 @@
 var timeout_ret;
 var timout_numpad;
 var inputcodeElement;
+var currentlyTagging = false;
 
 var data = {};
 
@@ -13,7 +14,9 @@ function connect() {
     }
 
     socket.onmessage = function(event) {
-        data = JSON.parse(event.data);
+
+        if(currentlyTagging == false) {
+            data = JSON.parse(event.data);
 
         // initiate a tag event
         if(data.device.type == 'chamber') {
@@ -145,6 +148,9 @@ $('#validate-btn').on('click', function(){
 
 // function to create the numpad
 function numpad() {
+    // set currently tagging to true
+    currentlyTagging = true;
+
     // clear out number box then show numpad
     $('#numpad').modal('show');
 
@@ -180,6 +186,9 @@ function numpadTimeout() {
 
 // function to poll for scanned card data
 function tagCard(){
+    // set currently tagging to true
+    currentlyTagging = true;
+
     var x = document.getElementsByClassName("details");
     var y = document.getElementsByClassName("alert");
 
@@ -233,6 +242,9 @@ function tagCard(){
 }
 
 function hmi_update() {
+    // set currently tagging to true
+    currentlyTagging = false;
+
     var x = document.getElementsByClassName("details");
     var y = document.getElementsByClassName("alert");
 
