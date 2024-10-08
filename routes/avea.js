@@ -48,7 +48,23 @@ router.get('/avea.php', function(req, res){
         });
       
       })
-      .catch(console.log)
+      .catch((err) => {
+        console.log(err);
+
+        // send with blank data
+        aWss.clients.forEach((client) => {
+          client.send(JSON.stringify({
+            hmi: {
+              name: '',
+              date: date,
+              time: time,
+              tag_in: null,
+              card_no: req.query.uid,
+            },
+            device: res.locals.device,
+          }));
+        });
+      })
       .then(() => {res.send(avea_cmd)});         
   }
   // older version of card reader
@@ -81,7 +97,23 @@ router.get('/avea.php', function(req, res){
           });
         
       })
-      .catch(console.log)
+      .catch((err) => {
+        console.log(err);
+
+        // send with blank data
+        aWss.clients.forEach((client) => {
+          client.send(JSON.stringify({
+            hmi: {
+              name: '',
+              date: date,
+              time: time,
+              tag_in: null,
+              card_no: req.query.uid,
+            },
+            device: res.locals.device,
+          }));
+        });
+      })      
       .then(() => {res.send(avea_cmd)});     
   }
   // does something ?
