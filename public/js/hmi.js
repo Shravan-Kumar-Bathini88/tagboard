@@ -18,17 +18,18 @@ function connect() {
         if(currentlyTagging == false) {
             data = JSON.parse(event.data);
 
-        // initiate a tag event
-        if(data.device.type == 'chamber') {
-            chamber();
-        }
-        else {
-            if(data.device.numpad)
-                numpad();
-            else
-                tagCard();
-        }
+            // initiate a tag event
+            if(data.device.type == 'chamber') {
+                chamber();
+            }
+            else {
+                if(data.device.numpad)
+                    numpad();
+                else
+                    tagCard();
+            }
         
+        }
     }
 
     socket.onerror = function(error) {
