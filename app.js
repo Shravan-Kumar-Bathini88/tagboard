@@ -91,7 +91,7 @@ setInterval(() => {
 }, 60000);
 
 var i18n = require('i18n');
-var knex = require('./database');
+var knex = require('./database-cache');
 var trigger = require('./trigger');
 var auth = require('./auth');
 var firefox = require('./firefox')
@@ -136,19 +136,6 @@ app.use('*', (req, res, next) => {
 app.use('*', (req, res, next) =>{
   // grab the current device details from the database
   knex('hmis')
-    .select([
-      'hmis.*',
-      'z1.name as zoneOneName',
-      'z2.name as zoneTwoName',
-      'z1.colour as zoneOneColour',
-      'z2.colour as zoneTwoColour',
-      'z1.size as zoneOneSize',
-      'z2.size as zoneTwoSize',
-      'ch.name AS chamberName',
-    ]) 
-    .leftJoin('zones as z1', 'hmis.zoneOne', 'z1.id')
-    .leftJoin('zones as z2', 'hmis.zoneTwo', 'z2.id')
-    .leftJoin('chambers as ch', 'hmis.chamber', 'ch.id')
     .where('hmis.id', HMI_ID)
     .then((rows) => {
 
@@ -184,21 +171,8 @@ app.use('', (req, res, next) => {
 
 // grab register data for splashscreens
 app.use('', (req, res, next) => {
-  knex('cards AS c')
-  .select([
-    'c.code AS code',
-    'c.zone AS tag_zone',
-    'c.timestamp AS timestamp',
-    'p.id AS person',
-    'p.name AS name',
-    'p.job AS job',
-    'ch.id AS chamber',
-    'ch.name AS chamber_name',
-    'ch.zone AS zone',
-  ])
-  .orderBy('c.timestamp', 'desc')
-  .innerJoin('people AS p', 'c.person', 'p.id')
-  .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
+  knex('cards')
+  .select('*')
   .then(results => {
     res.locals.register = results;
     

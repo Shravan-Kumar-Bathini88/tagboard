@@ -1,5 +1,5 @@
 var express = require('express');
-var database = require('../cache-database');
+var database = require('../database-cache');
 var router = express.Router();
 
 var appWs = require('../app').appWs;
