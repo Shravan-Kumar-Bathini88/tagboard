@@ -1,5 +1,5 @@
 var express = require('express');
-var database = require('../database');
+var database = require('../cache-database');
 var router = express.Router();
 
 var appWs = require('../app').appWs;
@@ -28,9 +28,8 @@ router.get('/avea.php', function(req, res){
 
     // check status of card in database
     database('cards')
-      .select('cards.*', 'people.name')
-      .join('people', 'cards.person', 'people.id')
-      .where('cards.code', req.query.uid)
+      .select('*')
+      .where('card_no', req.query.uid)
       .then((rows) => {
 
         // if exists then set data to current scanned data
@@ -77,9 +76,8 @@ router.get('/avea.php', function(req, res){
 
     // check status of card in database
     database('cards')
-      .select('cards.*', 'people.name')
-      .join('people', 'cards.person', 'people.id')
-      .where('cards.code', req.query.code)
+      .select('*')
+      .where('card_no', req.query.code)
       .then((rows) => {
 
           // if exists then set data to current scanned data
