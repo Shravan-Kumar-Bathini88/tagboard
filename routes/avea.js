@@ -1,5 +1,5 @@
 var express = require('express');
-var database = require('../database-cache');
+var sqlite = require('../database-cache');
 var router = express.Router();
 
 var appWs = require('../app').appWs;
@@ -27,7 +27,7 @@ router.get('/avea.php', function(req, res){
     _card_no = req.query.uid;
 
     // check status of card in database
-    database('cards')
+    sqlite('cards')
       .select('*')
       .where('card_no', req.query.uid)
       .then((rows) => {
@@ -75,7 +75,7 @@ router.get('/avea.php', function(req, res){
     _card_no = req.query.code;
 
     // check status of card in database
-    database('cards')
+    sqlite('cards')
       .select('*')
       .where('card_no', req.query.code)
       .then((rows) => {

@@ -7,7 +7,8 @@ const knex =
       user: 'guardian',
       password: 'Guardian1',
       database: 'sentinel'
-    }, 
+    },
+    acquireConnectionTimeout: 5000, 
     useNullAsDefault: true
   });
 
