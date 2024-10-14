@@ -83,9 +83,31 @@ router.post('/tag_on', function (req, res) {
               return;
             }
             else {
+              // update card zone
+              sqlite ('cards')
+                .where('card_no', req.body.card_no)
+                .update({ zone: newZone, 
+                          zone_name: newZoneName,
+                          asset_code: req.body.device ? req.body.device : null,
+                          chamber: null,
+                          chamber_name: null,
+                          timestamp: sqlite.fn.now() })
+                .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
+
               // Add to cache
               sqlite('tag_cache')
-                .insert({ card_no: req.body.card_no, new_zone: newZone })
+                .insert({ card_no: req.body.card_no, 
+                          new_zone: newZone, 
+                          new_zone_name: newZoneName,
+                          new_zone_colour: newZoneColour,
+                          old_zone: rows[0].zone,
+                          old_zone_name: rows[0].zone_name,
+                          is_skipped: skipped,
+                          name: rows[0].name,
+                          device: req.body.device ? req.body.device : null,
+                          chamber: null,
+                          timestamp: sqlite.fn.now() })
+                .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
             }
           }
         })
@@ -126,9 +148,31 @@ router.post('/tag_on', function (req, res) {
             return;
           }
           else {
+            // update card zone
+            sqlite ('cards')
+              .where('card_no', req.body.card_no)
+              .update({ zone: res.locals.device.zoneOne, 
+                        zone_name: res.locals.device.zoneOneName,
+                        asset_code: req.body.device ? req.body.device : null,
+                        chamber: res.locals.device.chamber,
+                        chamber_name: res.locals.device.chamberName,
+                        timestamp: sqlite.fn.now() })
+              .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
+
             // Add to cache
             sqlite('tag_cache')
-              .insert({ card_no: req.body.card_no, new_zone: newZone })
+              .insert({ card_no: req.body.card_no, 
+                        new_zone: newZone, 
+                        new_zone_name: newZoneName,
+                        new_zone_colour: newZoneColour,
+                        old_zone: rows[0].zone,
+                        old_zone_name: rows[0].zone_name,
+                        is_skipped: skipped,
+                        name: rows[0].name,
+                        device: req.body.device ? req.body.device : null,
+                        chamber: req.device.chamber,
+                        timestamp: sqlite.fn.now() })
+              .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
           }
         });
       break;
@@ -138,185 +182,5 @@ router.post('/tag_on', function (req, res) {
       break;
   }
 });
-
-function finish_tag_on() {
-  switch (res.locals.device.type) {
-    case 'tagboard':
-      if (skipped) {
-        knex('alerts')
-          .select('*')
-          .where('code', 'TAG ' + rows[0].id)
-          .then((rows) => {
-            if (rows.length === 0) {
-              // insert alert
-              knex('alerts')
-                .insert({
-                  code: 'TAG ' + rows[0].id,
-                  label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName,
-                  state: 0, modified: knex.fn.now()
-                })
-                .then(() => {
-                  console.log('Alert added');
-                })
-                .catch(console.log);
-            }
-            else {
-              // update alert
-              knex('alerts')
-                .where('code', 'TAG ' + rows[0].id)
-                .update({
-                  label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName,
-                  state: 0, modified: knex.fn.now()
-                })
-                .then(() => {
-                  console.log('Alert updated');
-                })
-                .catch(console.log);
-            }
-          })
-          .catch(console.log);
-      }
-
-      // only update assigned asset if entered
-      if (req.body.device) {
-        // clearthe device from any other cards
-        knex('cards')
-          .where('asset_code', req.body.device)
-          .update({
-            asset_code: null,
-          })
-          .then(() => {
-            // update card with new zone
-            knex('cards')
-              .where('code', req.body.card_no)
-              .update({
-                zone: newZone,
-                chamber: null,
-                asset_code: req.body.device,
-                timestamp: knex.fn.now(),
-              })
-              .then(() => {
-                // update card history
-                knex('card_history')
-                  .insert({
-                    name: rows[0].name,
-                    zone: newZoneName,
-                    chamber: null,
-                    colour: newZoneColour,
-                    device_code: req.body.device,
-                    timestamp: knex.fn.now(),
-                  })
-                  .then(() => {
-                    res.status(200).send('Tag Success');
-                    return;
-                  })
-                  .catch(console.log);
-              })
-              .catch(console.log);
-          })
-          .catch((err) => { res.status(500).send('Unknown Asset Code'); console.log(err); return; });
-      }
-      else {
-        // update card with new zone
-        knex('cards')
-          .where('code', req.body.card_no)
-          .update({
-            zone: newZone,
-            chamber: null,
-            timestamp: knex.fn.now(),
-          })
-          .then(() => {
-            // update card history
-            knex('card_history')
-              .insert({
-                name: rows[0].name,
-                zone: newZoneName,
-                chamber: null,
-                colour: newZoneColour,
-                timestamp: knex.fn.now(),
-              })
-              .then(() => {
-                res.status(200).send('Tag Success');
-                return;
-              })
-              .catch(console.log);
-          })
-          .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
-      }
-      break;
-    case 'chamber':
-      var newChamber = res.locals.device.chamber;
-      var newZone = res.locals.device.zoneOne;
-      var newZoneName = res.locals.device.zoneOneName;
-      var newZoneColour = res.locals.device.zoneOneColour;
-
-      // skip to current zone and tag into chamber
-      if (rows[0].zone != res.locals.device.zoneOne) {
-        knex('alerts')
-          .select('*')
-          .where('code', 'TAG ' + rows[0].id)
-          .then((rows) => {
-            if (rows.length === 0) {
-              // insert alert
-              knex('alerts')
-                .insert({
-                  code: 'TAG ' + rows[0].id,
-                  label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName,
-                  state: 0, modified: knex.fn.now()
-                })
-                .then(() => {
-                  console.log('Alert added');
-                })
-                .catch(console.log);
-            }
-            else {
-
-              // update alert
-              knex('alerts')
-                .where('code', 'TAG ' + rows[0].id)
-                .update({
-                  label: 'TAG: ' + rows[0].name + ' skipped from ' + (rows[0].zone_name ? rows[0].zone_name : 'None') + ' to ' + res.locals.device.zoneOneName,
-                  state: 0, modified: knex.fn.now()
-                })
-                .then(() => {
-                  console.log('Alert updated');
-                })
-                .catch(console.log);
-            }
-          })
-          .catch(console.log);
-      }
-
-      // update card with new chamber
-      knex('cards')
-        .where('code', req.body.card_no)
-        .update({
-          zone: newZone,
-          chamber: newChamber,
-          timestamp: knex.fn.now(),
-        })
-        .then(() => {
-          // update card history
-          knex('card_history')
-            .insert({
-              name: rows[0].name,
-              zone: newZoneName,
-              chamber: newChamber,
-              colour: newZoneColour,
-              timestamp: knex.fn.now(),
-            })
-            .then(() => {
-              res.status(200).send('Tag Success');
-              return;
-            })
-            .catch(console.log);
-        })
-        .catch((err) => { res.status(500).send('Unknown Chamber'); console.log(err); return; });
-
-      break;
-    default:
-      break;
-  }
-}
 
 module.exports = router;
