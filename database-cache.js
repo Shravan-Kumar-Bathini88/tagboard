@@ -3,7 +3,8 @@ const knex =
     client: 'sqlite3',
     connection: {
       filename: 'tagboard.db'
-    }
+    },
+    useNullAsDefault: true
 });
 
 module.exports = knex;

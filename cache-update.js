@@ -1,16 +1,22 @@
-var sqlite = require('../cache-database');
-var knex = require('../database');
+var sqlite = require('./database-cache');
+var knex = require('./database');
 
-setInterval(cacheCards, 10000);
-setInterval(cacheZones, 10000);
-setInterval(cacheParams, 10000);
-setInterval(cacheHmi, 10000);
-setInterval(updateTags, 10000);
+function cacheActions(hmi_id) {
+
+  console.log('Caching actions ' + hmi_id);
+
+  cacheCards();
+  cacheZones();
+  cacheParams();
+  cacheHmi(hmi_id);
+  updateTags();
+
+}
 
 // save current data from the sentinel database to the sqlite local database
 function cacheCards() {
 
-  database('cards AS c')
+  knex('cards AS c')
     .select([
       'c.code AS code',
       'c.zone AS tag_zone',
@@ -27,28 +33,28 @@ function cacheCards() {
     .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
     .then((rows) => {
 
-      sqlite('cards').truncate();
+      sqlite('cards').del().where('card_no', '!=', 'null');
 
-      for(row in rows) {
+      for(i in rows) {
         sqlite('cards')
           .insert({
-            card_no: row.code,
-            name: row.name,
-            timestamp: row.timestamp,
-            name: row.name,
-            job: row.job,
-            chamber: row.chamber,
-            chamber_name: row.chamber_name,
-            zone: row.tag_zone,
+            card_no: rows[i].code,
+            name: rows[i].name,
+            timestamp: rows[i].timestamp,
+            name: rows[i].name,
+            job: rows[i].job,
+            chamber: rows[i].chamber,
+            chamber_name: rows[i].chamber_name,
+            zone: rows[i].tag_zone,
           })
-          .then(() => {
-            console.log('Card cached');
-          })
-          .catch(() => {
-            console.log('Card not cached');
+          .catch((err) => {
+            console.log('Card not cached' + err);
           });
       }
 
+    })
+    .then(() => {
+      console.log('Cards cached');
     })
     .catch((err) => {
       console.log(err);
@@ -57,29 +63,28 @@ function cacheCards() {
 
 function cacheZones() {
 
-  database('zones')
+  knex('zones')
     .select('*')
     .then((rows) => {
 
-      sqlite('zones').truncate();
+      sqlite('zones').del().where('id', '!=', 'null');
 
-      for(row in rows) {
+      for(i in rows) {
         sqlite('zones')
           .insert({
-            id: row.id,
-            name: row.name,
-            type: row.type,
-            colour: row.colour,
-            size: row.size,
+            id: rows[i].id,
+            name: rows[i].name,
+            type: rows[i].type,
+            colour: rows[i].colour,
+            size: rows[i].size,
           })
-          .then(() => {
-            console.log('Zones cached');
-          })
-          .catch(() => {
-            console.log('Zones not cached');
+          .catch((err) => {
+            console.log('Zones not cached' + err);
           });
       }
-
+    })
+    .then(() => {
+      console.log('Zones cached');
     })
     .catch((err) => {
       console.log(err);
@@ -88,26 +93,26 @@ function cacheZones() {
 
 function cacheParams() {
 
-  database('params')
+  knex('params')
     .select('*')
     .then((rows) => {
 
-      sqlite('params').truncate();
+      sqlite('params').del().where('key', '!=', 'null');
 
-      for(row in rows) {
+      for(i in rows) {
         sqlite('params')
           .insert({
-            key: row.key,
-            value: row.value,
+            key: rows[i].key,
+            value: rows[i].value,
           })
-          .then(() => {
-            console.log('Params cached');
-          })
-          .catch(() => {
-            console.log('Params not cached');
+          .catch((err) => {
+            console.log('Params not cached' + err);
           });
       }
 
+    })
+    .then(() => {
+      console.log('Params cached');
     })
     .catch((err) => {
       console.log(err);
@@ -116,7 +121,9 @@ function cacheParams() {
 
 function cacheHmi(hmi_id) {
 
-  knex('hmis')
+  console.log(hmi_id);
+
+  knex('hmis AS hmis')
     .select([
       'hmis.*',
       'z1.name as zoneOneName',
@@ -133,7 +140,7 @@ function cacheHmi(hmi_id) {
     .where('hmis.id', hmi_id)
     .then((rows) => {
 
-      sqlite('hmis').truncate();
+      sqlite('hmis').del().where('id', '!=', 'null');
 
       // grab hmi info or use inserted info
       if (rows.length == 0) {
@@ -146,8 +153,8 @@ function cacheHmi(hmi_id) {
           .then(() => {
             console.log('HMI cached');
           })
-          .catch(() => {
-            console.log('HMI not cached');
+          .catch((err) => {
+            console.log('HMI not cached' + err);
           });
 
       }
@@ -157,11 +164,11 @@ function cacheHmi(hmi_id) {
           .insert({
             id: hmi_id,
             name: rows[0].name,
+            type: rows[0].type,
             splash: rows[0].splash,
             scroll: rows[0].scroll,
             zoneOne: rows[0].zoneOne,
             zoneTwo: rows[0].zoneTwo,
-            modified: rows[0].modified,
             chamber: rows[0].chamber,
             zoneOneName: rows[0].zoneOneName,
             zoneTwoName: rows[0].zoneTwoName,
@@ -170,12 +177,13 @@ function cacheHmi(hmi_id) {
             zoneOneSize: rows[0].zoneOneSize,
             zoneTwoSize: rows[0].zoneTwoSize,
             chamberName: rows[0].chamberName,
+            modified: rows[0].modified,
           })
           .then(() => {
             console.log('HMI cached');
           })
-          .catch(() => {
-            console.log('HMI not cached');
+          .catch((err) => {
+            console.log('HMI not cached' + err);
           });
       }
 
@@ -196,15 +204,17 @@ function updateTags() {
       // copy cached tags to sentinel DB from oldest to newest
       sqlite('tag_cache')
         .select('*')
-        .orderBy('created', 'asc')
+        .orderBy('timestamp', 'asc')
         .then((rows) => {
-          forEach(rows, (row) => {
+          rows.forEach((row) => {
 
             // check if tag has been otherwise modified
             knex('cards')
                 .select('*')
                 .where('code', row.card_no)
                 .then((card) => {
+
+                  console.log('Checking tag ' + row.card_no);
 
                     // always update history regardless of tag being skipped
                     knex('card_history')
@@ -218,7 +228,7 @@ function updateTags() {
                     })
                     .catch(console.log);
 
-                    if (card[0].timestamp < row.timestamp) {
+                    //if (card[0].timestamp < row.timestamp || card[0].timestamp === null) {
                         // only update the card if the cached tag is newer than the server registered tag
                         if (row.is_skipped) {
                             knex('alerts')
@@ -255,6 +265,8 @@ function updateTags() {
                               .catch(console.log);
                         }
 
+                        console.log('sending tag to server database');
+
                         // only update assigned asset if entered
                         if (row.device) {
                             // clearthe device from any other cards
@@ -289,7 +301,7 @@ function updateTags() {
                             })
                             .catch(console.log);
                         }
-                    }
+                  //  }
                 })
                 .then(() => {
                     // remove cached tag
@@ -301,8 +313,8 @@ function updateTags() {
                 .catch(console.log);
           });
         })
-        .catch(() => {
-          console.log('Tags not copied');
+        .catch((err) => {
+          console.log('Tags not copied ' + err);
         });
 
     })
@@ -311,4 +323,4 @@ function updateTags() {
     });
 }
 
-module.exports = {};
+module.exports = {cacheActions : cacheActions};

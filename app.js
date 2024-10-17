@@ -55,6 +55,12 @@ try{
 
 }
 
+var knex = require('./database-cache');
+var cache = require('./cache-update');
+setInterval(() => {
+  cache.cacheActions(HMI_ID);
+}, 10000);
+
 setInterval(() => {
 
   // change to not use on conflict
@@ -91,10 +97,9 @@ setInterval(() => {
 }, 60000);
 
 var i18n = require('i18n');
-var knex = require('./database-cache');
 var trigger = require('./trigger');
 var auth = require('./auth');
-var firefox = require('./firefox')
+var firefox = require('./firefox');
 
 var sessionOptions = {
   key : 'Session Cookie',
@@ -141,7 +146,7 @@ app.use('*', (req, res, next) =>{
 
           // grab hmi info or use inserted info
           if(rows.length == 0) {
-            res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID};
+            res.locals.device = {id: HMI_ID, name: 'HMI ' + HMI_ID, type: 'tagboard'};
           }
           else {
             res.locals.device = rows[0];

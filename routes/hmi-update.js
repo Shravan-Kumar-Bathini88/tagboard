@@ -10,6 +10,11 @@ router.get('/hmi', function (req, res, next) {
 
 // tag card on - changing zone instead of tag on/off
 router.post('/tag_on', function (req, res) {
+    console.log(res.locals.device);
+
+
+
+
   switch (res.locals.device.type) {
 
     case 'tagboard':
@@ -92,6 +97,7 @@ router.post('/tag_on', function (req, res) {
                           chamber: null,
                           chamber_name: null,
                           timestamp: sqlite.fn.now() })
+                .then(() => { console.log('Cards Updated for Tag'); })
                 .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
 
               // Add to cache
@@ -107,7 +113,10 @@ router.post('/tag_on', function (req, res) {
                           device: req.body.device ? req.body.device : null,
                           chamber: null,
                           timestamp: sqlite.fn.now() })
+                .then(() => { console.log('Tag Request Cached'); })
                 .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
+
+              res.status(200).send('Zone Changed');
             }
           }
         })
@@ -157,6 +166,7 @@ router.post('/tag_on', function (req, res) {
                         chamber: res.locals.device.chamber,
                         chamber_name: res.locals.device.chamberName,
                         timestamp: sqlite.fn.now() })
+              .then(() => { console.log('Card Updated for Chamber Change'); })
               .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
 
             // Add to cache
@@ -172,7 +182,10 @@ router.post('/tag_on', function (req, res) {
                         device: req.body.device ? req.body.device : null,
                         chamber: req.device.chamber,
                         timestamp: sqlite.fn.now() })
+              .then(() => { console.log('Chamber Changed Request Cached'); })
               .catch((err) => { res.status(500).send('Database Error'); console.log(err); return; });
+
+            res.status(200).send('Chamber Changed');
           }
         });
       break;
