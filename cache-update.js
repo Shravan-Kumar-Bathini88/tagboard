@@ -33,7 +33,8 @@ function cacheCards() {
     .leftJoin('chambers AS ch', 'c.chamber', 'ch.id')
     .then((rows) => {
 
-      sqlite('cards').del().where('card_no', '!=', 'null');
+      sqlite('cards').del()
+      .catch(console.log);    
 
       for(i in rows) {
         sqlite('cards')
@@ -67,7 +68,8 @@ function cacheZones() {
     .select('*')
     .then((rows) => {
 
-      sqlite('zones').del().where('id', '!=', 'null');
+      sqlite('zones').del()
+      .catch(console.log);    
 
       for(i in rows) {
         sqlite('zones')
@@ -97,7 +99,8 @@ function cacheParams() {
     .select('*')
     .then((rows) => {
 
-      sqlite('params').del().where('key', '!=', 'null');
+      sqlite('params').del()
+      .catch(console.log);    
 
       for(i in rows) {
         sqlite('params')
@@ -140,7 +143,8 @@ function cacheHmi(hmi_id) {
     .where('hmis.id', hmi_id)
     .then((rows) => {
 
-      sqlite('hmis').del().where('id', '!=', 'null');
+      sqlite('hmis').del()
+        .catch(console.log);        
 
       // grab hmi info or use inserted info
       if (rows.length == 0) {
