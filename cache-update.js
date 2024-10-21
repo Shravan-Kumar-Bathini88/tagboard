@@ -9,7 +9,7 @@ function cacheActions(hmi_id) {
   cacheZones();
   cacheParams();
   cacheHmi(hmi_id);
-  updateTags();
+  updateTags(hmi_id);
 
 }
 
@@ -198,11 +198,42 @@ function cacheHmi(hmi_id) {
 }
 
 // check for sentinel DB connection, if connected then copy cached tags to sentinel DB
-function updateTags() {
+function updateTags(hmi_id) {
   // check for sentinel DB connection
   knex.raw("SELECT 1")
     .then(() => {
       console.log('Sentinel DB connected');
+
+      knex('hmis')
+        .select('*')
+        .where('id', hmi_id)
+        .then((rows) => {
+          if(rows.length == 0) {
+            knex('hmis')
+              .insert({
+                id: hmi_id,
+                name: 'HMI ' + hmi_id,
+                modified: knex.fn.now(),
+              })
+              .then(() => {
+                console.log('HMI ID updated');
+              })
+              .catch(console.log);
+          }
+          else {
+            knex('hmis')
+              .where('id', hmi_id)
+              .update({
+                name: 'HMI ' + hmi_id,
+                modified: knex.fn.now(),
+              })
+              .then(() => {
+                console.log('HMI ID updated');
+              })
+              .catch(console.log);
+          }
+        })
+        .catch(console.log);
 
 
       // copy cached tags to sentinel DB from oldest to newest
