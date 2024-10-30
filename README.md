@@ -1,6 +1,6 @@
 # Tagboard
 
-Version: 1.5
+Version: 1.6
 
 Electronic tagboard system running on Node.js
 Manages the tagging on and off of RFID cards in a centralised database across multiple tagboards.
@@ -11,9 +11,9 @@ MineARC devices can be assigned to ID cards and will be displayed on the web int
 
 ## Version Changes
 
-Replacing a tag on/off parameter to instead denote zones, tagboards are placed at the border of two zones and will switch a card between those zones.
-Replaced API route calls with websocket connections to reduce latency on the HMI.
-Added splash screen route to be accessed by display screen on the tagboard to display ID cards within the tagboards primary zone.
+Offline tagging functionality
+    - Tagging can be done offline and will be synced with the server when connection is re-established
+    - Tagging history is stored locally and will be synced with the server when connection is re-established
 
 ## Getting Started
 
