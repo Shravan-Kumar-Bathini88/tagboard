@@ -5,11 +5,11 @@ function cacheActions(hmi_id) {
 
   console.log('Caching actions ' + hmi_id);
 
+  updateTags(hmi_id);
   cacheCards();
   cacheZones();
   cacheParams();
   cacheHmi(hmi_id);
-  updateTags(hmi_id);
 
 }
 
