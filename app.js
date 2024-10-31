@@ -188,16 +188,16 @@ app.use('', (req, res, next) => {
       res.locals.zoneCardCount[res.locals.zones[i].id] = 0;
     }
     for(var i = 0; i < results.length; i++) {
-      res.locals.zoneCardCount[results[i].tag_zone] += 1;
+      res.locals.zoneCardCount[results[i].zone] += 1;
 
-      if(results[i].tag_zone == res.locals.device.zoneOne) {
+      if(results[i].zone == res.locals.device.zoneOne) {
         res.locals.registerOne.push(results[i]);
       }
-      if(results[i].tag_zone == res.locals.device.zoneTwo) {
+      if(results[i].zone == res.locals.device.zoneTwo) {
         res.locals.registerTwo.push(results[i]);
       }
     }
-
+    
     next();
   })
   .catch((err) => {
