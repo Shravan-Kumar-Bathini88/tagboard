@@ -178,6 +178,7 @@ app.use('', (req, res, next) => {
 app.use('', (req, res, next) => {
   knex('cards')
   .select('*')
+  .orderBy('timestamp', 'desc')
   .then(results => {
     res.locals.register = results;
     
@@ -197,7 +198,7 @@ app.use('', (req, res, next) => {
         res.locals.registerTwo.push(results[i]);
       }
     }
-    
+
     next();
   })
   .catch((err) => {
