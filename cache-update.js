@@ -6,10 +6,13 @@ function cacheActions(hmi_id) {
   console.log('Caching actions ' + hmi_id);
 
   updateTags(hmi_id);
-  cacheCards();
-  cacheZones();
-  cacheParams();
-  cacheHmi(hmi_id);
+
+  setTimeout(() => {
+    cacheCards();
+    cacheZones();
+    cacheParams();
+    cacheHmi(hmi_id);
+  }, 1000);
 
 }
 
@@ -34,9 +37,9 @@ function cacheCards() {
     .then((rows) => {
 
       sqlite('cards').del()
-      .catch(console.log);    
+        .catch(console.log);
 
-      for(i in rows) {
+      for (i in rows) {
         sqlite('cards')
           .insert({
             card_no: rows[i].code,
@@ -69,9 +72,9 @@ function cacheZones() {
     .then((rows) => {
 
       sqlite('zones').del()
-      .catch(console.log);    
+        .catch(console.log);
 
-      for(i in rows) {
+      for (i in rows) {
         sqlite('zones')
           .insert({
             id: rows[i].id,
@@ -100,9 +103,9 @@ function cacheParams() {
     .then((rows) => {
 
       sqlite('params').del()
-      .catch(console.log);    
+        .catch(console.log);
 
-      for(i in rows) {
+      for (i in rows) {
         sqlite('params')
           .insert({
             key: rows[i].key,
@@ -144,7 +147,7 @@ function cacheHmi(hmi_id) {
     .then((rows) => {
 
       sqlite('hmis').del()
-        .catch(console.log);        
+        .catch(console.log);
 
       // grab hmi info or use inserted info
       if (rows.length == 0) {
@@ -208,7 +211,7 @@ function updateTags(hmi_id) {
         .select('*')
         .where('id', hmi_id)
         .then((rows) => {
-          if(rows.length == 0) {
+          if (rows.length == 0) {
             knex('hmis')
               .insert({
                 id: hmi_id,
@@ -245,107 +248,107 @@ function updateTags(hmi_id) {
 
             // check if tag has been otherwise modified
             knex('cards')
-                .select('*')
-                .where('code', row.card_no)
-                .then((card) => {
+              .select('*')
+              .where('code', row.card_no)
+              .then((card) => {
 
-                  console.log('Checking tag ' + row.card_no);
+                console.log('Checking tag ' + row.card_no);
 
-                    // always update history regardless of tag being skipped
-                    knex('card_history')
-                    .insert({
-                        name: row.name,
-                        zone: row.new_zone_name,
-                        chamber: row.chamber ? row.chamber : null,
-                        colour: row.new_zone_colour,
-                        device_code: row.device ? row.device : null,
-                        timestamp: row.timestamp,
+                // always update history regardless of tag being skipped
+                knex('card_history')
+                  .insert({
+                    name: row.name,
+                    zone: row.new_zone_name,
+                    chamber: row.chamber ? row.chamber : null,
+                    colour: row.new_zone_colour,
+                    device_code: row.device ? row.device : null,
+                    timestamp: row.timestamp,
+                  })
+                  .catch(console.log);
+
+                //if (card[0].timestamp < row.timestamp || card[0].timestamp === null) {
+                // only update the card if the cached tag is newer than the server registered tag
+                if (row.is_skipped) {
+                  knex('alerts')
+                    .select('*')
+                    .where('code', 'TAG ' + row.card_no)
+                    .then((alerts) => {
+                      if (alerts.length === 0) {
+                        // insert alert
+                        knex('alerts')
+                          .insert({
+                            code: 'TAG ' + row.card_no,
+                            label: 'TAG: ' + row.name + ' skipped from ' + (row.old_zone ? row.old_zone : 'None') + ' to ' + row.new_zone,
+                            state: 0, modified: timestamp
+                          })
+                          .then(() => {
+                            console.log('Alert added');
+                          })
+                          .catch(console.log);
+                      }
+                      else {
+                        // update alert
+                        knex('alerts')
+                          .where('code', 'TAG ' + row.card_no)
+                          .update({
+                            label: 'TAG: ' + row.name + ' skipped from ' + (row.old_zone ? row.old_zone : 'None') + ' to ' + row.new_zone,
+                            state: 0, modified: timestamp
+                          })
+                          .then(() => {
+                            console.log('Alert updated');
+                          })
+                          .catch(console.log);
+                      }
                     })
                     .catch(console.log);
+                }
 
-                    //if (card[0].timestamp < row.timestamp || card[0].timestamp === null) {
-                        // only update the card if the cached tag is newer than the server registered tag
-                        if (row.is_skipped) {
-                            knex('alerts')
-                              .select('*')
-                              .where('code', 'TAG ' + row.card_no)
-                              .then((alerts) => {
-                                if (alerts.length === 0) {
-                                  // insert alert
-                                  knex('alerts')
-                                    .insert({
-                                      code: 'TAG ' + row.card_no,
-                                      label: 'TAG: ' + row.name + ' skipped from ' + (row.old_zone ? row.old_zone : 'None') + ' to ' + row.new_zone,
-                                      state: 0, modified: timestamp
-                                    })
-                                    .then(() => {
-                                      console.log('Alert added');
-                                    })
-                                    .catch(console.log);
-                                }
-                                else {
-                                  // update alert
-                                  knex('alerts')
-                                    .where('code', 'TAG ' + row.card_no)
-                                    .update({
-                                      label: 'TAG: ' + row.name + ' skipped from ' + (row.old_zone ? row.old_zone : 'None') + ' to ' + row.new_zone,
-                                      state: 0, modified: timestamp
-                                    })
-                                    .then(() => {
-                                      console.log('Alert updated');
-                                    })
-                                    .catch(console.log);
-                                }
-                              })
-                              .catch(console.log);
-                        }
+                console.log('sending tag to server database');
 
-                        console.log('sending tag to server database');
-
-                        // only update assigned asset if entered
-                        if (row.device) {
-                            // clearthe device from any other cards
-                            knex('cards')
-                            .where('asset_code', row.device)
-                            .update({
-                                asset_code: null,
-                            })
-                            .then(() => {
-                                // update card with new zone
-                                knex('cards')
-                                .where('code', row.card_no)
-                                .update({
-                                    zone: row.new_zone,
-                                    chamber: row.chamber ? row.chamber : null,
-                                    asset_code: row.device ? row.device : null,
-                                    timestamp: row.timestamp,
-                                })
-                                .catch(console.log);
-                            })
-                            .catch(console.log);
-                        }
-                        else {
-                            // update card with new zone
-                            knex('cards')
-                            .where('code', row.card_no)
-                            .update({
-                                zone: row.new_zone,
-                                chamber: row.chamber ? row.chamber : null,
-                                asset_code: row.device ? row.device : null,
-                                timestamp: row.timestamp,
-                            })
-                            .catch(console.log);
-                        }
-                  //  }
-                })
-                .then(() => {
-                    // remove cached tag
-                    sqlite('tag_cache')
-                    .where('id', row.id)
-                    .del()
+                // only update assigned asset if entered
+                if (row.device) {
+                  // clearthe device from any other cards
+                  knex('cards')
+                    .where('asset_code', row.device)
+                    .update({
+                      asset_code: null,
+                    })
+                    .then(() => {
+                      // update card with new zone
+                      knex('cards')
+                        .where('code', row.card_no)
+                        .update({
+                          zone: row.new_zone,
+                          chamber: row.chamber ? row.chamber : null,
+                          asset_code: row.device ? row.device : null,
+                          timestamp: row.timestamp,
+                        })
+                        .catch(console.log);
+                    })
                     .catch(console.log);
-                })
-                .catch(console.log);
+                }
+                else {
+                  // update card with new zone
+                  knex('cards')
+                    .where('code', row.card_no)
+                    .update({
+                      zone: row.new_zone,
+                      chamber: row.chamber ? row.chamber : null,
+                      asset_code: row.device ? row.device : null,
+                      timestamp: row.timestamp,
+                    })
+                    .catch(console.log);
+                }
+                //  }
+              })
+              .then(() => {
+                // remove cached tag
+                sqlite('tag_cache')
+                  .where('id', row.id)
+                  .del()
+                  .catch(console.log);
+              })
+              .catch(console.log);
           });
         })
         .catch((err) => {
@@ -358,4 +361,4 @@ function updateTags(hmi_id) {
     });
 }
 
-module.exports = {cacheActions : cacheActions};
+module.exports = { cacheActions: cacheActions };
