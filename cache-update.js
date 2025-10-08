@@ -1,5 +1,6 @@
 var sqlite = require('./database-cache');
 var knex = require('./database');
+var timeTracking = require('./routes/time-tracking');
 
 function cacheActions(hmi_id) {
 
@@ -12,6 +13,7 @@ function cacheActions(hmi_id) {
     cacheZones();
     cacheParams();
     cacheHmi(hmi_id);
+    timeTracking.syncTimeTrackingToMySQL();
   }, 1000);
 
 }

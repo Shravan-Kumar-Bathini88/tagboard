@@ -7,13 +7,39 @@ block styles
   - title = __('Dashboard')
 
 block content
-    p(id='heading', class='alert')
-      | READY
-    p(class='details') 
-    p(class='details') 
-    p(class='details') 
+  p(id='heading', class='alert')
+    | READY
+  p(class='details') 
+  p(class='details') 
+  p(class='details') 
 
 block main
+  .modal#zoneSelection(data-backdrop="static", data-keyboard="false")
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-header
+          h5.modal-title Select Project
+        .modal-body
+        #timeSummaryContainer
+          .container-fluid
+            .row.equal
+              .col-12
+                p.text-center Please select the project you want to Clock-in to:
+            .row.equal
+              .col-12
+                .custom-dropdown-container
+                  select#zoneSelect.form-control.form-control-lg
+                    option(value="") -- Select Project --
+                  .dropdown-wrapper#dropdownWrapper(style="display: none;")
+                    .custom-dropdown-list#customDropdownList
+                    .scroll-arrows
+                      .scroll-arrow.scroll-up#scrollUp ▲
+                      .scroll-arrow.scroll-down#scrollDown ▼
+            .row.equal.mt-3
+              .col-12.text-center
+                button#confirmZone.btn.btn-success.btn-lg(onclick='this.blur();') Confirm Project
+                button#cancelZone.btn.btn-secondary.btn-lg.ml-2(onclick='this.blur();') Cancel
+
   .modal#numpad(data-backdrop="static", data-keyboard="false")
     .modal-dialog.modal-dialog-centered
       .modal-content

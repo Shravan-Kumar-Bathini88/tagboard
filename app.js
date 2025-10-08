@@ -19,6 +19,7 @@ var indexRouter = require('./routes/index');
 var aveaRouter  = require('./routes/avea');
 var hmi_update  = require('./routes/hmi-update');
 var splashScreen = require('./routes/splash');
+var timeTrackingRouter = require('./routes/time-tracking');
 
 app.listen(1337, () => {
   console.log('Listening on port 1337');
@@ -243,6 +244,7 @@ app.use('/', aveaRouter);
 app.use('/splash', splashScreen);
 app.use('/api', api);
 app.use('/hmi-update', hmi_update);
+app.use('/time-tracking', timeTrackingRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

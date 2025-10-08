@@ -16,7 +16,7 @@ router.get('/avea.php', function(req, res){
   // Configure current time string
   let now = new Date();
   let date = now.getDate() + '/' + zeroFill((now.getMonth() + 1), 2) + '/' + now.getFullYear();
-  var time = new Date().toLocaleTimeString('en-GB', {timeZone: "Australia/Perth"})
+  var time = new Date().toLocaleTimeString('en-GB', {timeZone: "America/Chicago"})
 
   // if message is a read card then check if card exists in database
   if(req.query.cmd == 'CO'){
