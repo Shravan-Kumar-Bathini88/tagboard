@@ -176,7 +176,10 @@ router.post('/tag_on', function (req, res) {
                             req.body.card_no, 
                             selectedZone, 
                             selectedZoneName,
-                            res.locals.device.name);
+                            res.locals.device.name,
+                            req.body.sub_project,
+                            req.body.project_type
+                          );
                         })
                         .catch((err) => { 
                           res.status(500).send('Database Error');
@@ -224,7 +227,10 @@ router.post('/tag_on', function (req, res) {
                           req.body.card_no, 
                           selectedZone, 
                           selectedZoneName,
-                          res.locals.device.name);
+                          res.locals.device.name,
+                          req.body.sub_project,
+                          req.body.project_type
+                        );
                       })
                       .catch((err) => { 
                         res.status(500).send('Database Error'); 
@@ -269,7 +275,10 @@ router.post('/tag_on', function (req, res) {
                       req.body.card_no, 
                       newZone, 
                       newZoneName,
-                      res.locals.device.name);
+                      res.locals.device.name,
+                      req.body.sub_project,
+                      req.body.project_type
+                    );
                   })
                   .catch((err) => { 
                     res.status(500).send('Database Error'); 
@@ -352,7 +361,10 @@ router.post('/tag_on', function (req, res) {
                   req.body.card_no, 
                   res.locals.device.zoneOne, 
                   res.locals.device.zoneOneName,
-                  res.locals.device.name);
+                  res.locals.device.name,
+                  req.body.sub_project,
+                  req.body.project_type
+                );
               })
               .catch((err) => { 
                 res.status(500).send('Database Error'); 
@@ -504,5 +516,32 @@ router.get('/card-time/:card_no', function(req, res, next) {
     res.status(500).json({ error: 'Error getting card accumulated time' });
   });
 });
+
+
+//route to get the project type for a zone
+router.get('/zone-project-type/:zone_id', function(req, res, next) {
+  sqlite('zones')
+    .select('project_type')
+    .where('id', req.params.zone_id)
+    .first()
+    .then((zone) => {
+        if (zone && zone.project_type) {
+          res.json({ success: true, project_type: zone.project_type });
+        }
+        else {
+          res.json({ success: false, project_type: null });
+        }
+      })
+      .catch((err) => {
+        console.log('Error getting project type for zone:', err);
+        res.status(500).json({ error: 'Database Error' });
+      });
+  });
+
+
+
+
+
+
 
 module.exports = router;

@@ -1,4 +1,7 @@
 var timeout_ret;
+var selectedZone = null;
+var selectedZoneName = null;
+var selectedSubproject = null;
 // Numpad functionality removed - using direct zone selection instead
 var currentlyTagging = false;
 
@@ -806,4 +809,155 @@ function chamber() {
                 hmi_update();
             }, 2500);
         });
+}
+
+function showSubprojectSelection() {zoneId, zoneName
+    selectedZone = zoneId;
+    selectedZoneName = zoneName;
+
+    //Hide the zone selection modal
+    $('#zoneSelection').modal('hide');
+
+    //Show the subproject selection modal
+    $('#subprojectSelection').modal('show');
+
+    //Update the project name display
+    $('#selectedProjectName').text(ZoneName);
+
+    //Load the subprojects for the selected zone
+    loadSubprojects(ZoneId);
+}
+
+function loadSubprojects(zoneId) {
+
+    //get the project type for this zone
+    $.get('/hmi-update/zone-project-type/' + zoneId)
+        .done((response) => {
+            if(response.success && response.project_type) {
+                //get the subprojects for this project type
+                $.get('/subproject/get_sub_project_types?project_type=' + encodeURIComponent(response.project_type))
+                    .done(subProjects) => {
+                        if(subProjects.success && subProjects.sub_project_types).length > 0 {
+                            populateSubprojectDropdown(subProjects.sub_project_types);
+                        }
+                        else {
+                            //no subprojects found for this project type, skip to confirmation
+                            selectedSubproject = null;
+                            confirmTagIn();
+                        }
+                    })
+                    .fail(() => {
+                        selectedSubproject = null;
+                        confirmTagIn();
+                    });
+            }
+            else {
+                //no project type found for this zone, skip to confirmation
+                selectedSubproject = null;
+                confirmTagIn();
+            }
+        })
+        .fail(() => {
+            selectedSubproject = null;
+            confirmTagIn();
+        });
+
+}
+
+
+function populateSubprojectDropdown(subProjectTypes) {
+    const select = $('#subProjectSelect');
+    const dropdownList = $('#subProjectDropdownList');
+
+    //Clear the dropdown
+    select.empty();
+    dropdownList.empty();
+
+    //Add the default option
+    select.append('<option value="">-- Select Subproject --</option>');
+
+    //Add the subproject types to the dropdown
+    subProjectTypes.forEach(subProjectType => {
+        select.append('<option value="' + subProjectType.id + '">' + subProjectType.name + '</option>');
+        dropdownList.append('<div class="custom-dropdown-item" data-value="' + subProjectType.id + '">' + subProjectType.name + '</div>');
+    });
+
+}
+
+//Update the confirm zone button handler
+$('#confirmZone').on('click', function() {
+    const selectedZone = $('#zoneSelect').val();
+    const selectedZoneName = $('#zoneSelect').text();
+
+    if(selectedzoneId){
+        showSubprojectSelection(selectedzoneId, selectedZoneName);
+    }
+    else {
+        //no zone selected, display error message
+        Toastify({
+            text: "Please select a zone",
+            duration: 3000,
+            backgroundColor: "red",
+            position: "center",
+        }).showToast();
+    }
+});
+
+//Add sub-project selection button handler
+$('#confirmSubProject').on('click', function() {
+    const selectedSubproject = $('#subProjectSelect').val();
+    confirmTagIn();
+});
+
+//Add sub-project cancellation handler
+$('#cancelSubProject').on('click', function() {
+    $('#subprojectSelection').modal('hide');
+    $('#zoneSelection').modal('show');
+});
+
+//
+function confirmTagIn() {
+    //hide the subproject selection modal
+    $('#subprojectSelection').modal('hide');
+
+    $.post('tag_on',{
+        card_no: data.hmi.card_no,
+        selected_zone: selectedZone,
+        zone_name: selectedZoneName,
+        sub_project: selectedSubproject,
+
+    })
+    .done(() => {
+        //on a success display info on screen
+        var x = document.getElementsByClassName("details");
+        var y = document.getElementsByClassName("alert");
+
+        x[0].innerText = "Name: " + data.hmi.name;
+        x[1].innerText = "Date: " + data.hmi.date;
+        x[2].innerText = "Time: " + data.hmi.time;
+
+        y[0].innerText = selectedZoneName + (selectedSubproject ? " - " + selectedSubprojectName : "");
+        $("body").removeClass('bg-dark');
+        $("body").css('background-color', selectedZoneColour);
+
+        clearTimeout(timeout_ret);
+        timeout_ret = setTimeout(function(){
+            hmi_update();
+        }, 2500);
+    })
+    .fail((res) => {
+        console.log(res.status + ' ' + res.responseText);
+        //on a fail display error message
+        Toastify({
+            text: res.responseText,
+            duration: 3000,
+            backgroundColor: "red",
+            position: "center",
+        }).showToast();
+
+        clearTimeout(timeout_ret);
+        timeout_ret = setTimeout(function(){
+            hmi_update();
+        }, 2500);
+    });
 }

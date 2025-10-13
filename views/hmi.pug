@@ -40,6 +40,32 @@ block main
                 button#confirmZone.btn.btn-success.btn-lg(onclick='this.blur();') Confirm Project
                 button#cancelZone.btn.btn-secondary.btn-lg.ml-2(onclick='this.blur();') Cancel
 
+  .modal#subprojectSelection(data-backdrop="static", data-keyboard="false")
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-header
+          h5.modal-title Select Subproject
+        .modal-body
+          #subProjectContainer
+          .container-fluid
+            .row.equal
+              .col-12
+                p.text-center Please select the subproject you want to Clock-in to:
+            .row.equal
+              .col-12
+                .custom-dropdown-container
+                  select#subProjectSelect.form-control.form-control-lg
+                    option(value="") -- Select Subproject --
+                  .dropdown-wrapper#dropdownWrapper(style="display: none;")
+                    .custom-dropdown-list#customDropdownList
+                    .scroll-arrows
+                      .scroll-arrow.scroll-up#scrollUp ▲
+                      .scroll-arrow.scroll-down#scrollDown ▼
+            .row.equal.mt-3
+              .col-12.text-center
+                button#confirmSubProject.btn.btn-success.btn-lg(onclick='this.blur();') Confirm Subproject
+                button#cancelSubProject.btn.btn-secondary.btn-lg.ml-2(onclick='this.blur();') Cancel
+
   .modal#numpad(data-backdrop="static", data-keyboard="false")
     .modal-dialog.modal-dialog-centered
       .modal-content

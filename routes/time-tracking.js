@@ -21,7 +21,7 @@ function formatDateTimeForMySQL(date) {
 }
 
 // Start a new session when card is tagged into a zone
-function startTimeTrackingSession(card_no, zone_id, zone_name, device_id) {
+function startTimeTrackingSession(card_no, zone_id, zone_name, device_id, sub_project = null, project_type = null) {
     console.log(' Starting time tracking session for card:', card_no, 'in zone:', zone_name, 'zone_id:', zone_id);
     
     // First check if there's already an active session for this card in this zone
@@ -52,7 +52,9 @@ function startTimeTrackingSession(card_no, zone_id, zone_name, device_id) {
                     accumulated_time: 0,
                     device_id: device_id,
                     created_at: new Date().toISOString(),
-                    synced_to_server: 0
+                    synced_to_server: 0,
+                    sub_project: sub_project,
+                    project_type: project_type
                 })
                 .then((insertResult) => {
                     console.log('New time tracking session created for card:', card_no, 'in zone:', zone_name);
@@ -597,6 +599,57 @@ router.post('/recalculate-accumulated-time', function(req, res) {
             });
         });
 });
+
+
+// Start a new session when card is tagged into a zone
+function startTimeTrackingSession(card_no, zone_id, zone_name, device_id, sub_project = null, project_type = null) {
+    console.log(' Starting time tracking session for card:', card_no, 'in zone:', zone_name, 'zone_id:', zone_id, 'sub_project:', sub_project);
+    
+    // First check if there's already an active session for this card in this zone
+    return sqlite('zone_time_tracking')
+        .select('*')
+        .where({
+            card_no: card_no,
+            zone_id: zone_id,
+            session_end: null
+        })
+        .first()
+        .then((existingSession) => {
+            if (existingSession) {
+                console.log('Card', card_no, 'already has an active session in zone', zone_name, '- skipping new session creation');
+                return existingSession; // Return existing session instead of creating duplicate
+            }
+            
+            // No active session found, create a new one
+            console.log('Creating new time tracking session for card:', card_no, 'in zone:', zone_name, 'sub_project:', sub_project);
+            return sqlite('zone_time_tracking')
+                .insert({
+                    card_no: card_no,
+                    zone_id: zone_id,
+                    zone_name: zone_name,
+                    session_start: new Date().toISOString(),
+                    session_end: null,
+                    session_duration: null,
+                    accumulated_time: 0,
+                    device_id: device_id,
+                    created_at: new Date().toISOString(),
+                    synced_to_server: 0,
+                    sub_project: sub_project,
+                    project_type: project_type
+                })
+                .then((insertResult) => {
+                    console.log('New time tracking session created for card:', card_no, 'in zone:', zone_name, 'sub_project:', sub_project);
+                    // Clean up any potential duplicates
+                    cleanupDuplicateSessions(card_no, zone_id);
+                    return insertResult;
+                });
+        })
+        .catch((err) => {
+            console.error('Error in startTimeTrackingSession:', err);
+            throw err;
+        });
+}
+
 
 // Export the router and functions
 module.exports = router;
