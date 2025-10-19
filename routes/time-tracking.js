@@ -227,9 +227,31 @@ function getCardAccumulatedTime(card_no) {
         });
 }
 
-// Sync time tracking data to MySQL
+// Add this function to routes/time-tracking.js
 function syncTimeTrackingToMySQL() {
     console.log('Syncing time tracking data to MySQL...');
+    
+    const sqlite = require('../database-cache');
+    const knex = require('../database');
+    
+    // Helper function to format datetime for MySQL
+    function formatDateTimeForMySQL(dateString) {
+        if (!dateString) return null;
+        
+        // Convert ISO string to MySQL datetime format (YYYY-MM-DD HH:MM:SS)
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return null;
+        
+        // Format as MySQL datetime: YYYY-MM-DD HH:MM:SS
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
     
     // Sync ALL records (including active sessions) that haven't been synced
     return sqlite('zone_time_tracking')
@@ -248,47 +270,27 @@ function syncTimeTrackingToMySQL() {
                     card_no: record.card_no,
                     zone_id: record.zone_id,
                     zone_name: record.zone_name,
-                    session_start: formatDateTimeForMySQL(record.session_start),
-                    session_end: record.session_end ? formatDateTimeForMySQL(record.session_end) : null,
-                    session_duration: record.session_duration || 0,
-                    accumulated_time: record.accumulated_time || 0,
+                    session_start: formatDateTimeForMySQL(record.session_start),  // Format datetime
+                    session_end: formatDateTimeForMySQL(record.session_end),      // Format datetime
+                    session_duration: record.session_duration,
+                    accumulated_time: record.accumulated_time,
                     device_id: record.device_id,
-                    created_at: formatDateTimeForMySQL(record.created_at),
-                    synced_to_server: 1
+                    created_at: formatDateTimeForMySQL(record.created_at),       // Format datetime
+                    synced_at: formatDateTimeForMySQL(new Date().toISOString()), // Format current time
+                    sub_project: record.sub_project || null,  
+                    project_type: record.project_type || null 
                 };
                 
-                console.log(`Syncing record ${record.id}: card ${record.card_no}, zone ${record.zone_name}, active: ${!record.session_end}`);
-                
-                // Check if this record already exists in MySQL (by card_no, zone_id, and session_start)
                 return knex('zone_time_tracking')
-                    .where({
-                        card_no: record.card_no,
-                        zone_id: record.zone_id,
-                        session_start: mysqlData.session_start
-                    })
-                    .first()
-                    .then((existingRecord) => {
-                        if (existingRecord) {
-                            console.log(`Record already exists in MySQL (ID: ${existingRecord.id}), updating instead of inserting`);
-                            // Update existing record
-                            return knex('zone_time_tracking')
-                                .where('id', existingRecord.id)
-                                .update(mysqlData);
-                        } else {
-                            console.log(`Creating new record in MySQL for card ${record.card_no} in zone ${record.zone_name}`);
-                            // Insert new record
-                            return knex('zone_time_tracking').insert(mysqlData);
-                        }
-                    })
+                    .insert(mysqlData)
                     .then(() => {
-                        // Mark as synced in SQLite
+                        // Mark as synced in local database
                         return sqlite('zone_time_tracking')
                             .where('id', record.id)
                             .update({ synced_to_server: 1 });
                     })
                     .catch((err) => {
-                        console.error(`Error syncing time tracking record ${record.id}:`, err);
-                        throw err;
+                        console.error(`Error syncing record ${record.id}:`, err);
                     });
             });
             
@@ -298,9 +300,12 @@ function syncTimeTrackingToMySQL() {
             console.log('Time tracking sync completed');
         })
         .catch((err) => {
-            console.error('Error during time tracking sync:', err);
+            console.error('Error syncing time tracking data:', err);
         });
 }
+
+
+
 
 // Format time Duration to HH:MM:SS
 function formatTimeDuration(seconds) {

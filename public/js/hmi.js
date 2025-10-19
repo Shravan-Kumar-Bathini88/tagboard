@@ -1,7 +1,8 @@
 var timeout_ret;
 var selectedZone = null;
 var selectedZoneName = null;
-var selectedSubproject = null;
+var selectedSubProject = null;
+var selectedZoneColour = null;
 // Numpad functionality removed - using direct zone selection instead
 var currentlyTagging = false;
 
@@ -10,7 +11,7 @@ var data = {};
 // connect to the websocket to grab scanned card data
 function connect() {
     //var socket = new WebSocket("ws://localhost:1337/api");
-    var socket = new WebSocket("ws://192.168.168.187:1337/api");
+    var socket = new WebSocket("ws://192.168.168.197:1337/api");
 
     socket.onopen = function(e) {
         console.log("[open] Connection established");
@@ -178,18 +179,18 @@ function showZoneSelectionModal() {
                 });
             } else {
                 // Fallback to device zones if database zones not available
-                // ... existing fallback code ...
+            
             }
         })
         .catch(error => {
             console.error('Error fetching zones:', error);
-            // ... existing error handling ...
+        
         });
         
     // Show the zone selection modal
     $('#zoneSelection').modal('show');
     
-    // Show dropdown by default after modal is shown (remove existing handlers first)
+    // Show dropdown by default after modal is shown 
     $('#zoneSelection').off('shown.bs.modal');
     $('#zoneSelection').on('shown.bs.modal', function() {
         console.log('Modal shown, showing dropdown...');
@@ -212,7 +213,7 @@ function showZoneSelectionModal() {
         }
     }
     
-    // Add click handler for custom dropdown (remove existing handlers first)
+    // Add click handler for custom dropdown
     const existingClickHandler = zoneSelect._clickHandler;
     if (existingClickHandler) {
         zoneSelect.removeEventListener('click', existingClickHandler);
@@ -234,9 +235,9 @@ function showZoneSelectionModal() {
     };
     
     zoneSelect.addEventListener('click', clickHandler);
-    zoneSelect._clickHandler = clickHandler; // Store reference to remove later
+    zoneSelect._clickHandler = clickHandler; 
     
-    // Prevent native select from opening (remove existing handlers first)
+    // Prevent native select from opening (
     const existingMouseDownHandler = zoneSelect._mouseDownHandler;
     if (existingMouseDownHandler) {
         zoneSelect.removeEventListener('mousedown', existingMouseDownHandler);
@@ -280,10 +281,6 @@ function showZoneSelectionModal() {
         const scrollDown = document.getElementById('scrollDown');
         const dropdownList = document.getElementById('customDropdownList');
         
-        console.log('Setting up scroll arrows...');
-        console.log('scrollUp element:', scrollUp);
-        console.log('scrollDown element:', scrollDown);
-        console.log('dropdownList element:', dropdownList);
         
         // Check if all elements exist before proceeding
         if (!scrollUp || !scrollDown || !dropdownList) {
@@ -340,7 +337,7 @@ function displayCardTimeInfo() {
     
     timeSummary += '</div>';
     
-    // Add time summary to the modal (you'll need to add a container in your HTML)
+
     const timeContainer = document.getElementById('timeSummaryContainer');
     if (timeContainer) {
         timeContainer.innerHTML = timeSummary;
@@ -415,7 +412,9 @@ function tagOffFromZone() {
 // Zone selection event handlers
 $('#confirmZone').on('click', function() {
     const selectedZone = $('#zoneSelect').val();
-    
+    const selectedZoneName = $('#zoneSelect option:selected').text();
+    const selectedZoneColour = $('#zoneSelect').data('colour') || '#198754';
+
     console.log('Confirm button clicked. Selected zone value:', selectedZone);
     console.log('zoneSelect element:', document.getElementById('zoneSelect'));
 
@@ -432,9 +431,8 @@ $('#confirmZone').on('click', function() {
     // Hide zone selection modal
     $('#zoneSelection').modal('hide');
 
-    // Process tag with selected zone
-    processTagWithZone(selectedZone);
-
+    // Show sub-project selection instead of directly processing tag
+    showSubProjectSelection(selectedZone, selectedZoneName, selectedZoneColour);
 });
 
 $('#cancelZone').on('click', function() {
@@ -524,9 +522,7 @@ function processTagWithZone(selectedZone) {
 
 
 /*
-// Numpad functionality removed
 
-// Numpad buttons removed
 
 */
 // submit button on numpad
@@ -631,7 +627,6 @@ $('#validate-btn').on('click', function(){
     }
 });
 
-// Numpad functions removed
 
 // function to poll for scanned card data
 function tagCard(){
@@ -811,86 +806,97 @@ function chamber() {
         });
 }
 
-function showSubprojectSelection() {zoneId, zoneName
+function showSubProjectSelection(zoneId, zoneName, zoneColour) {
     selectedZone = zoneId;
     selectedZoneName = zoneName;
+    selectedZoneColour = zoneColour; // Store the colour for later use
 
-    //Hide the zone selection modal
+    // Hide the zone selection modal
     $('#zoneSelection').modal('hide');
 
-    //Show the subproject selection modal
-    $('#subprojectSelection').modal('show');
+    // Show the sub-project selection modal
+    $('#subProjectSelection').modal('show'); // Fixed: was 'subprojectSelection'
 
-    //Update the project name display
-    $('#selectedProjectName').text(ZoneName);
+    // Update the project name display
+    $('#selectedProjectName').text(zoneName);
 
-    //Load the subprojects for the selected zone
-    loadSubprojects(ZoneId);
+    // Load the sub-projects for the selected zone
+    loadSubProjects(zoneId);
 }
 
-function loadSubprojects(zoneId) {
-
-    //get the project type for this zone
+function loadSubProjects(zoneId) {
+    console.log('Loading sub-projects for zone:', zoneId);
+    
+    // Get the project type for this zone
     $.get('/hmi-update/zone-project-type/' + zoneId)
         .done((response) => {
+            console.log('Zone project type response:', response);
             if(response.success && response.project_type) {
-                //get the subprojects for this project type
-                $.get('/subproject/get_sub_project_types?project_type=' + encodeURIComponent(response.project_type))
-                    .done(subProjects) => {
-                        if(subProjects.success && subProjects.sub_project_types).length > 0 {
-                            populateSubprojectDropdown(subProjects.sub_project_types);
+                // Get the sub-projects for this project type
+                $.get('/hmi-update/subproject-types/' + encodeURIComponent(response.project_type))
+                    .done((subProjects) => {
+                        console.log('Sub-projects response:', subProjects);
+                        if(subProjects.success && subProjects.sub_project_types.length > 0) {
+                            populateSubProjectDropdown(subProjects.sub_project_types);
                         }
                         else {
-                            //no subprojects found for this project type, skip to confirmation
-                            selectedSubproject = null;
+                            console.log('No sub-projects found, skipping to tag-in');
+                            // No sub-projects found for this project type, skip to confirmation
+                            selectedSubProject = null;
                             confirmTagIn();
                         }
                     })
-                    .fail(() => {
-                        selectedSubproject = null;
+                    .fail((error) => {
+                        console.log('Error loading sub-projects:', error);
+                        selectedSubProject = null;
                         confirmTagIn();
                     });
             }
             else {
-                //no project type found for this zone, skip to confirmation
-                selectedSubproject = null;
+                console.log('No project type found, skipping to tag-in');
+                // No project type found for this zone, skip to confirmation
+                selectedSubProject = null;
                 confirmTagIn();
             }
         })
-        .fail(() => {
-            selectedSubproject = null;
+        .fail((error) => {
+            console.log('Error loading project type:', error);
+            // Error loading project type, skip to confirmation
+            selectedSubProject = null;
             confirmTagIn();
         });
-
 }
 
 
-function populateSubprojectDropdown(subProjectTypes) {
+function populateSubProjectDropdown(subProjectTypes) {
+    console.log('Populating sub-project dropdown with:', subProjectTypes);
     const select = $('#subProjectSelect');
     const dropdownList = $('#subProjectDropdownList');
 
-    //Clear the dropdown
+    // Clear the dropdown
     select.empty();
     dropdownList.empty();
 
-    //Add the default option
-    select.append('<option value="">-- Select Subproject --</option>');
+    // default option
+    select.append('<option value="">-- Select Sub-Project --</option>');
 
-    //Add the subproject types to the dropdown
+    // sub-project types dropdown
     subProjectTypes.forEach(subProjectType => {
-        select.append('<option value="' + subProjectType.id + '">' + subProjectType.name + '</option>');
-        dropdownList.append('<div class="custom-dropdown-item" data-value="' + subProjectType.id + '">' + subProjectType.name + '</div>');
+        select.append('<option value="' + subProjectType.sub_project + '">' + subProjectType.sub_project + '</option>');
+        dropdownList.append('<div class="custom-dropdown-item" data-value="' + subProjectType.sub_project + '">' + subProjectType.sub_project + '</div>');
     });
 
+    $('#subProjectSelection').modal('show');
 }
 
-//Update the confirm zone button handler
+//confirm zone button handler
 $('#confirmZone').on('click', function() {
     const selectedZone = $('#zoneSelect').val();
-    const selectedZoneName = $('#zoneSelect').text();
+    const selectedZoneName = $('#zoneSelect option:selected').text();
+    const selectedZoneColour = $('#zoneSelect').data('colour') || '#198754';
 
-    if(selectedzoneId){
-        showSubprojectSelection(selectedzoneId, selectedZoneName);
+    if(selectedZone){
+        showSubProjectSelection(selectedZone, selectedZoneName, selectedZoneColour);
     }
     else {
         //no zone selected, display error message
@@ -903,32 +909,31 @@ $('#confirmZone').on('click', function() {
     }
 });
 
-//Add sub-project selection button handler
+// sub-project selection button handler
 $('#confirmSubProject').on('click', function() {
-    const selectedSubproject = $('#subProjectSelect').val();
+    selectedSubProject = $('#subProjectSelect').val();
     confirmTagIn();
 });
 
 //Add sub-project cancellation handler
 $('#cancelSubProject').on('click', function() {
-    $('#subprojectSelection').modal('hide');
+    $('#subProjectSelection').modal('hide');
     $('#zoneSelection').modal('show');
 });
 
 //
 function confirmTagIn() {
-    //hide the subproject selection modal
-    $('#subprojectSelection').modal('hide');
+    // Hide the sub-project selection modal
+    $('#subProjectSelection').modal('hide');
 
-    $.post('tag_on',{
+    $.post('tag_on', {
         card_no: data.hmi.card_no,
         selected_zone: selectedZone,
         zone_name: selectedZoneName,
-        sub_project: selectedSubproject,
-
+        sub_project: selectedSubProject 
     })
     .done(() => {
-        //on a success display info on screen
+        // Success handling
         var x = document.getElementsByClassName("details");
         var y = document.getElementsByClassName("alert");
 
@@ -936,9 +941,9 @@ function confirmTagIn() {
         x[1].innerText = "Date: " + data.hmi.date;
         x[2].innerText = "Time: " + data.hmi.time;
 
-        y[0].innerText = selectedZoneName + (selectedSubproject ? " - " + selectedSubprojectName : "");
+        y[0].innerText = selectedZoneName + (selectedSubProject ? " - " + selectedSubProject : ""); // Fixed variable name
         $("body").removeClass('bg-dark');
-        $("body").css('background-color', selectedZoneColour);
+        $("body").css('background-color', selectedZoneColour); // Fixed variable name
 
         clearTimeout(timeout_ret);
         timeout_ret = setTimeout(function(){
@@ -947,7 +952,7 @@ function confirmTagIn() {
     })
     .fail((res) => {
         console.log(res.status + ' ' + res.responseText);
-        //on a fail display error message
+        // Error handling
         Toastify({
             text: res.responseText,
             duration: 3000,

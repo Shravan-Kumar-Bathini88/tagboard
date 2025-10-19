@@ -11,6 +11,7 @@ function cacheActions(hmi_id) {
   setTimeout(() => {
     cacheCards();
     cacheZones();
+    cacheSubProjectTypes();
     cacheParams();
     cacheHmi(hmi_id);
     timeTracking.syncTimeTrackingToMySQL();
@@ -84,6 +85,7 @@ function cacheZones() {
             type: rows[i].type,
             colour: rows[i].colour,
             size: rows[i].size,
+            project_type: rows[i].project_type,
           })
           .catch((err) => {
             console.log('Zones not cached' + err);
@@ -360,6 +362,33 @@ function updateTags(hmi_id) {
     })
     .catch(() => {
       console.log('Sentinel DB not connected');
+    });
+}
+
+function cacheSubProjectTypes() {
+  console.log('Caching sub project types from sentinel DB');
+  knex('sub_project_types')
+    .select('*')
+    .then((rows) => {
+      sqlite('sub_project_types').del()
+        .catch(console.log);
+      for (i in rows) {
+        sqlite('sub_project_types')
+          .insert({
+            id: rows[i].id,
+            project_type: rows[i].project_type,
+            sub_project: rows[i].sub_project,
+          })
+          .catch((err) => {
+            console.log('Sub project types not cached' + err);
+          });
+      }
+    })
+    .then(() => {
+      console.log('Sub project types cached');
+    })
+    .catch((err) => {
+      console.log('Error caching sub project types' + err);
     });
 }
 

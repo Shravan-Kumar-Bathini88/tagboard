@@ -2,7 +2,7 @@ var express = require('express');
 var router = express.Router();
 var sqlite = require('../database-cache');
 var knex = require('../database');
-var timeTrackingRouter = require('./time-tracking'); // Add this import
+var timeTrackingRouter = require('./time-tracking');
 
 // display hmi screen
 router.get('/hmi', function (req, res, next) {
@@ -12,7 +12,7 @@ router.get('/hmi', function (req, res, next) {
 // get available zones for dropdown
 router.get('/zones', function (req, res, next) {
   sqlite('zones')
-    .select('id', 'name', 'colour')
+    .select('id', 'name', 'colour', 'project_type') 
     .orderBy('name', 'asc')
     .then((zones) => {
       res.json({ zones: zones });
@@ -519,29 +519,40 @@ router.get('/card-time/:card_no', function(req, res, next) {
 
 
 //route to get the project type for a zone
-router.get('/zone-project-type/:zone_id', function(req, res, next) {
+router.get('/zone-project-type/:zone_id', function (req, res, next) {
   sqlite('zones')
     .select('project_type')
     .where('id', req.params.zone_id)
     .first()
     .then((zone) => {
-        if (zone && zone.project_type) {
-          res.json({ success: true, project_type: zone.project_type });
-        }
-        else {
-          res.json({ success: false, project_type: null });
-        }
-      })
-      .catch((err) => {
-        console.log('Error getting project type for zone:', err);
-        res.status(500).json({ error: 'Database Error' });
-      });
+      if (zone && zone.project_type) {
+        res.json({ success: true, project_type: zone.project_type });
+      }
+      else {
+        res.json({ success: false, project_type: null });
+      }
+    })
+    .catch((err) => {
+      console.log('Error fetching zone project type:', err);
+      res.status(500).json({ error: 'Database Error' });
+    });
+});
+
+
+//route to get the sub project types from local sqlite database
+router.get('/subproject-types/:project_type', function(req, res, next) {
+  sqlite('sub_project_types')
+    .select('sub_project')
+    .where('project_type', req.params.project_type)
+    .orderBy('sub_project', 'asc')
+    .then((results) => {
+      res.json({ success: true, sub_project_types: results });
+    })
+    .catch((err) => {
+      console.log('Error getting sub project types:', err);
+      res.status(500).json({ error: 'Database Error' });
+    });
   });
-
-
-
-
-
 
 
 module.exports = router;

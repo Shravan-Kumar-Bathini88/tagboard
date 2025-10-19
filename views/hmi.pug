@@ -40,11 +40,11 @@ block main
                 button#confirmZone.btn.btn-success.btn-lg(onclick='this.blur();') Confirm Project
                 button#cancelZone.btn.btn-secondary.btn-lg.ml-2(onclick='this.blur();') Cancel
 
-  .modal#subprojectSelection(data-backdrop="static", data-keyboard="false")
+  .modal#subProjectSelection(data-backdrop="static", data-keyboard="false")
     .modal-dialog.modal-dialog-centered
       .modal-content
         .modal-header
-          h5.modal-title Select Subproject
+          h5.modal-title Select SubProject
         .modal-body
           #subProjectContainer
           .container-fluid
@@ -59,8 +59,8 @@ block main
                   .dropdown-wrapper#dropdownWrapper(style="display: none;")
                     .custom-dropdown-list#customDropdownList
                     .scroll-arrows
-                      .scroll-arrow.scroll-up#scrollUp ▲
-                      .scroll-arrow.scroll-down#scrollDown ▼
+                      .scroll-arrow.scroll-up#subProjectScrollUp ▲
+                      .scroll-arrow.scroll-down#subProjectScrollDown ▼
             .row.equal.mt-3
               .col-12.text-center
                 button#confirmSubProject.btn.btn-success.btn-lg(onclick='this.blur();') Confirm Subproject
